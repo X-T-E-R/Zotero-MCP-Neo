@@ -1,148 +1,79 @@
-# Zotero MCP - Model Context Protocol Integration for Zotero
+<p align="center">
+  <img src="assets/banner.png" alt="Zotero MCP Neo — Search, Read, Write — Safely" width="600" />
+</p>
 
-Zotero MCP is an open-source project designed to seamlessly integrate powerful AI capabilities with the leading reference management tool, Zotero, through the Model Context Protocol (MCP). This project consists of two core components: a Zotero plugin and an MCP server, which work together to provide AI assistants (like Claude) with the ability to interact with your local Zotero library.
-_This README is also available in: [:cn: 简体中文](./README-zh.md) | :gb: English._
-[![GitHub](https://img.shields.io/badge/GitHub-zotero--mcp-blue?logo=github)](https://github.com/cookjohn/zotero-mcp)
-[![zotero target version](https://img.shields.io/badge/Zotero-7-green?style=flat-square&logo=zotero&logoColor=CC2936)](https://www.zotero.org)
-[![Node.js](https://img.shields.io/badge/Node.js-18%2B-green)](https://nodejs.org)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.4-blue)](https://www.typescriptlang.org)
-[![Version](https://img.shields.io/badge/Version-1.4.1-brightgreen)]()
-[![EN doc](https://img.shields.io/badge/Document-English-blue.svg)](README.md)
-[![中文文档](https://img.shields.io/badge/文档-中文-blue.svg)](README-zh.md)
+<p align="center">
+  <b>Search, Read, Write — Safely.</b><br/>
+  Drive your research workflow with natural language.
+</p>
 
----
-## Fork us on Wechat
- | MP | Forum |
-| :--- | :---: |
-| ![Reading PDF](./IMG/MP.jpg) | ![Contact us](./IMG/0314.jpg) |
-## 📚 Project Overview
-
-The Zotero MCP server is a tool server based on the Model Context Protocol that provides seamless integration with the Zotero reference management system for AI applications like Claude Desktop. Through this server, AI assistants can:
-
-- 🔍 Intelligently search your Zotero library
-- 📖 Get detailed information about references
-- 🏷️ Filter references by tags, creators, year, and more
-- 🔗 Precisely locate references via identifiers like DOI and ISBN
-
-This enables AI assistants to help you with academic tasks such as literature reviews, citation management, and research assistance.
-
-## 🚀 Project Structure
-
-This project now features a **unified architecture** with an integrated MCP server:
-
-- **`zotero-mcp-plugin/`**: A Zotero plugin with **integrated MCP server** that communicates directly with AI clients via Streamable HTTP protocol
-- **`IMG/`**: Screenshots and documentation images
-- **`README.md`** / **`README-zh.md`**: Documentation files
-
-**Unified Architecture:**
-```
-AI Client ↔ Streamable HTTP ↔ Zotero Plugin (with integrated MCP server)
-```
-
-This eliminates the need for a separate MCP server process, providing a more streamlined and efficient integration.
+<p align="center">
+  <a href="https://github.com/X-T-E-R/Zotero-MCP-Neo/releases"><img src="https://img.shields.io/github/v/release/X-T-E-R/Zotero-MCP-Neo?label=release" alt="Release" /></a>
+  <img src="https://img.shields.io/badge/Zotero-7-green" alt="Zotero 7" />
+  <img src="https://img.shields.io/badge/MCP-Streamable_HTTP-blue" alt="MCP" />
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-yellow" alt="MIT License" /></a>
+  <a href="./README-zh.md"><img src="https://img.shields.io/badge/文档-中文-red" alt="中文" /></a>
+</p>
 
 ---
 
-## 🚀 Quick Start Guide
+A Zotero 7 plugin that embeds a **Streamable HTTP MCP server** directly inside Zotero, giving AI assistants full read/write access to your reference library through **6 unified tools**.
 
-This guide is intended to help general users quickly configure and use Zotero MCP, enabling your AI assistant to work seamlessly with your Zotero library.
-
-### 1. Installation (For General Users)
-
-**What is Zotero MCP?**
-
-Simply put, Zotero MCP is a bridge connecting your AI client (like Cherry Studio, Gemini CLI, Claude Desktop, etc.) and your local Zotero reference management software. It allows your AI assistant to directly search, query, and cite references from your Zotero library, greatly enhancing academic research and writing efficiency.
-
-**Two-Step Quick Start:**
-
-1.  **Install the Plugin**:
-    *   Go to the project's [Releases Page](https://github.com/cookjohn/zotero-mcp/releases) to download the latest `zotero-mcp-plugin-x.x.x.xpi` file.
-    *   In Zotero, install the `.xpi` file via `Tools -> Add-ons`.
-    *   Restart Zotero.
-
-2.  **Configure the Plugin**:
-    *   In Zotero's `Preferences -> Zotero MCP Plugin` tab, configure your connection settings:
-        - **Enable Server**: Start the integrated MCP server
-        - **Port**: Default is `23120` (you can change this if needed)
-        - **Generate Client Configuration**: Click this button to get configuration for your AI client
+> Based on the excellent [cookjohn/zotero-mcp](https://github.com/cookjohn/zotero-mcp). The foundational plugin architecture, search engine, PDF processing, annotation extraction, semantic search, and more all originate from there. Neo builds upon this by **consolidating the MCP API into 6 unified tools with a dryRun-first safety model**. See [Design Philosophy](./docs/DESIGN.md).
 
 ---
 
-### 2. Connect to AI Clients
+## Screenshots
 
-**Important**: The Zotero plugin now includes an **integrated MCP server** that uses the Streamable HTTP protocol. No separate server installation is needed.
+| 6 Unified Tools | Library Structure Browsing |
+|:---:|:---:|
+| ![6 Tools](assets/image-20260407204652920.png) | ![Library Structure](assets/image-20260407205457042.png) |
 
-#### Streamable HTTP Connection
-
-The plugin uses Streamable HTTP, which enables real-time bidirectional communication with AI clients:
-
-1. **Enable Server** in the Zotero plugin preferences
-2. **Generate Client Configuration** by clicking the button in plugin preferences
-3. **Copy the generated configuration** to your AI client
-
-#### Supported AI Clients
-
-- **Claude Desktop**: Streamable HTTP MCP support
-- **Cherry Studio**: Streamable HTTP support
-- **Cursor IDE**: Streamable HTTP MCP support
-- **Custom implementations**: Streamable HTTP protocol
-
-For detailed client-specific configuration instructions, see the [Chinese README](./README-zh.md).
+| Write Operations (dryRun → Execute → Verify) | Paper Search & Import Workflow |
+|:---:|:---:|
+| ![Write Operations](assets/image-20260407205712682.png) | ![Paper Import](assets/image-20260407210312444.png) |
 
 ---
 
-## 👨‍💻 Developer Guide
+## What's Different in Neo?
 
-### Prerequisites
+| | Original | Neo |
+|---|---|---|
+| Tools | 20+ individual tools | **6 unified tools** (`find` / `list` / `read` / `write` / `status` / `task`) |
+| Output control | `mode` parameter | Explicit `sections` / `include` / `page` |
+| Response | AI instruction wrappers | Raw data only |
+| Write safety | Direct execution | **dryRun-first** + layered permissions |
 
-- **Zotero** 7.0 or higher
-- **Node.js** 18.0 or higher
-- **npm** or **yarn**
-- **Git**
+Everything else — search engine, PDF extraction, annotation handling, semantic search, client config generator — is inherited from the original project.
 
-### Step 1: Install and Configure the Zotero Plugin
+---
 
-1.  Download the latest `zotero-mcp-plugin.xpi` from the [Releases Page](https://github.com/cookjohn/zotero-mcp/releases).
-2.  Install it in Zotero via `Tools -> Add-ons`.
-3.  Enable the server in `Preferences -> Zotero MCP Plugin`.
+## Quick Start
 
-### Step 2: Development Setup
+### 1. Install the Plugin
 
-1.  Clone the repository:
-    ```bash
-    git clone https://github.com/cookjohn/zotero-mcp.git
-    cd zotero-mcp
-    ```
-    
-2.  Set up the plugin development environment:
-    ```bash
-    cd zotero-mcp-plugin
-    npm install
-    npm run build
-    ```
-    
-3.  Load the plugin in Zotero:
-    ```bash
-    # For development with auto-reload
-    npm run start
-    
-    # Or install the built .xpi file manually
-    npm run build
-    ```
+1. Download the latest `.xpi` from [Releases](https://github.com/X-T-E-R/Zotero-MCP-Neo/releases)
+2. In Zotero → `Tools` → `Add-ons` → gear icon → `Install Add-on From File...`
+3. Restart Zotero
 
-### Step 3: Connect AI Clients (Development)
+### 2. Enable the Server
 
-The plugin includes an integrated MCP server that uses Streamable HTTP:
+Zotero → `Edit` → `Settings` → `Zotero MCP Neo`:
+- Check **Enable Server**
+- Default port: `23120`
 
-1.  **Enable the server** in Zotero plugin preferences
-2.  **Generate client configuration** using the plugin's built-in generator
-3.  **Configure your AI client** with the generated Streamable HTTP configuration
+### 3. Connect Your AI
 
-Example configuration for Claude Desktop:
+You need **both** an MCP connection (so tools are available) and the Agent Skill (so the model follows safe write patterns). Do them in order:
+
+#### Step 1: Configure MCP connection
+
+Add this to your AI client's MCP configuration:
+
 ```json
 {
   "mcpServers": {
-    "zotero": {
+    "zotero-mcp-neo": {
       "transport": "streamable_http",
       "url": "http://127.0.0.1:23120/mcp"
     }
@@ -150,101 +81,153 @@ Example configuration for Claude Desktop:
 }
 ```
 
----
+**Where to put this config**
 
-## 🧩 Features
+| Client | Config location |
+|---|---|
+| **Cursor IDE** | `.cursor/mcp.json` (project) or `~/.cursor/mcp.json` (global) |
+| **Claude Desktop** | `claude_desktop_config.json` ([locations](https://modelcontextprotocol.io/quickstart/user)) |
+| **Claude Code** | `claude mcp add --transport http zotero-mcp-neo http://127.0.0.1:23120/mcp` |
+| **Cherry Studio** | Settings → MCP Servers → Import from JSON |
+| **Gemini CLI** | `~/.gemini/settings.json` |
+| **Chatbox** | Settings → MCP Server Configuration |
+| **Trae AI** | Ctrl+U → AI Management → MCP |
+| **Cline (VS Code)** | MCP Servers → Advanced Settings |
+| **Continue.dev** | `~/.continue/config.json` |
+| **Codex CLI** | `codex mcp add zotero-mcp-neo http://127.0.0.1:23120/mcp -t http` |
+| **Qwen Code** | `qwen mcp add zotero-mcp-neo http://127.0.0.1:23120/mcp -t http` |
 
-### `zotero-mcp-plugin` Features
+The plugin includes a **Config Generator** — open plugin settings, pick your client, and click **Generate Config**.
 
--   **Integrated MCP Server**: Built-in MCP server using Streamable HTTP protocol
--   **Streamable HTTP Protocol**: Real-time bidirectional communication with AI clients
--   **Advanced Search Engine**: Full-text search with filtering by title, creator, year, tags, item type, etc.
--   **🆕 Semantic Search**: AI-powered semantic search using embedding vectors
-    - Supports OpenAI and Ollama embedding APIs (auto-detection)
-    - Vector indexing with SQLite-vec storage
-    - Index status column in main library view
-    - Collection/item context menu for index management
-    - Rate limiting and API usage tracking
--   **Collection Management**: Browse, search, and retrieve items from specific collections
--   **Tag Search System**: Powerful tag queries (`any`, `all`, `none` modes) with matching options (`exact`, `contains`, `startsWith`)
--   **PDF Processing**: Full-text extraction from PDF attachments with page-specific access
--   **Annotation Retrieval**: Extract highlights, notes, and annotations from PDFs
--   **Client Configuration Generator**: Automatically generates configuration for various AI clients
--   **Security**: Local-only operation ensuring complete data privacy
--   **User-Friendly**: Easy configuration through Zotero preferences interface
+#### Step 2: Install the Agent Skill (recommended)
 
----
-## 📸 Screenshots
+Agent skills teach your AI *how* to use the tools safely (e.g., always dryRun before writing). Install manually:
 
-Here are some screenshots demonstrating the functionality of Zotero MCP:
+**Copy the skill file**
 
-| Feature | Screenshot |
-| :--- | :---: |
-| **Feature Demonstration** | ![Feature Demonstration](./IMG/功能说明.png) |
-| **Literature Search** | ![Literature Search](./IMG/文献检索.png) |
-| **Viewing Metadata** | ![Viewing Metadata](./IMG/元数据查看.png) |
-| **Full-text Reading 1** | ![Full-text Reading 1](./IMG/全文读取1.png) |
-| **Full-text Reading 2** | ![Full-text Reading 2](./IMG/全文读取2.png) |
-| **Searching Attachments (Gemini CLI)** | ![Searching Attachments](./IMG/geminicli-附件检索.png) |
-| **Reading PDF (Gemini CLI)** | ![Reading PDF](./IMG/geminicli-pdf读取.png) |
+Copy [`docs/skills/SKILL.md`](./docs/skills/SKILL.md) into your IDE’s skill directory (create the folder if needed):
 
----
+```bash
+# Cursor
+mkdir -p ~/.cursor/skills/zotero-mcp-neo
+cp docs/skills/SKILL.md ~/.cursor/skills/zotero-mcp-neo/
 
+# Claude Code
+mkdir -p ~/.claude/skills/zotero-mcp-neo
+cp docs/skills/SKILL.md ~/.claude/skills/zotero-mcp-neo/
 
-## 🔧 API Reference
+# Codex CLI
+mkdir -p ~/.codex/skills/zotero-mcp-neo
+cp docs/skills/SKILL.md ~/.codex/skills/zotero-mcp-neo/
+```
 
-The integrated MCP server provides the following tools:
+**Or paste the content**
 
-### `search_library`
-
-Searches the Zotero library. Supports parameters like `q`, `title`, `creator`, `year`, `tag`, `itemType`, `limit`, `sort`, etc.
-
-### `get_item_details`
-
-Retrieves full information for a single item.
--   **`itemKey`** (string, required): The unique key of the item.
-
-### `find_item_by_identifier`
-
-Finds an item by DOI or ISBN.
--   **`doi`** (string, optional)
--   **`isbn`** (string, optional)
-
-*At least one identifier is required.*
-
-### `semantic_search` 🆕
-
-Performs semantic search on indexed items using embedding vectors.
--   **`query`** (string, required): Natural language query
--   **`limit`** (number, optional): Maximum results (default: 10)
--   **`threshold`** (number, optional): Similarity threshold (0-1)
-
-### `semantic_index` 🆕
-
-Manages the semantic search index.
--   **`action`** (string, required): `build`, `rebuild`, or `clear`
--   **`itemKeys`** (array, optional): Specific items to index
+Open [`docs/skills/SKILL.md`](./docs/skills/SKILL.md), copy the text, and paste it into your agent’s system prompt or rules file.
 
 ---
 
-## 🤝 Contributing
+## The 6 Tools
 
-Contributions are welcome! Please feel free to submit pull requests, report issues, or suggest enhancements.
+| Tool | Purpose | Example |
+|---|---|---|
+| `zotero_status` | Check connection, permissions, runtime config | `{}` |
+| `zotero_list` | Browse collections, items, annotations | `{scope: "collection:ABC123"}` |
+| `zotero_find` | Search by keywords with type/scope/filters | `{query: "attention", type: "fulltext"}` |
+| `zotero_read` | Deep-read one entity with paginated content | `{key: "XYZ789", sections: ["content"], page: 1}` |
+| `zotero_write` | Create/update/organize/delete (dryRun default) | `{action: "create_item", params: {...}, dryRun: true}` |
+| `zotero_task` | [Experimental] Async AI tasks | Reserved for future use |
 
-1.  Fork the repository.
-2.  Create your feature branch (`git checkout -b feature/AmazingFeature`).
-3.  Commit your changes (`git commit -m 'Add some AmazingFeature'`).
-4.  Push to the branch (`git push origin feature/AmazingFeature`).
-5.  Open a Pull Request.
+### Key Design Highlights
 
-## 📄 License
+- **citekey**: Responses include Better BibTeX citation keys when available
+- **Pagination**: PDF content paginated at 4000 chars/page
+- **Timeout**: 10s timeout with partial result fallback
+- **dryRun**: All writes default to preview mode
+- **Unified response**: `{ok: true, ...}` or `{ok: false, code: "...", error: "..."}`
 
-This project is licensed under the [MIT License](./LICENSE).
+> Full API reference and write action details → see [`docs/skills/SKILL.md`](./docs/skills/SKILL.md)
 
-## 🙏 Acknowledgements
+---
 
--   [Zotero](https://www.zotero.org/) - An excellent open-source reference management tool.
--   [Model Context Protocol](https://modelcontextprotocol.org/) - The protocol for AI tool integration.
--   [![Using Zotero Plugin Template](https://img.shields.io/badge/Using-Zotero%20Plugin%20Template-blue?style=flat-square&logo=github)](https://github.com/windingwind/zotero-plugin-template)
-Contact us 
-![Contact us](./%E5%BE%AE%E4%BF%A1%E5%9B%BE%E7%89%87_20250918120057_58_267.jpg) 
+## Features
+
+- **Smart Search** — title, creator, year, tags, full-text, semantic search with relevance scoring
+- **Content Extraction** — PDF full-text, notes, abstracts, webpage snapshots with pagination
+- **Annotation Analysis** — search highlights by color, tags, and keywords
+- **Collection Management** — browse and search collection hierarchies
+- **Semantic Search** — embedding vectors via OpenAI, Ollama, Gemini, Alibaba, Zhipu, SiliconFlow, Voyage AI, etc.
+- **Safe Write Operations** — create/update/delete with dryRun preview and layered permissions
+- **Agent Skills** — exportable SKILL.md for Cursor, Claude Code, Codex
+
+---
+
+## Plugin Settings
+
+- **Server**: Enable/disable, port, remote access, PDF download, file paths
+- **Write Access**: Layered permissions (readonly / create / full / custom), collection restrictions
+- **Response Tuning**: List limits, content page size, note preview size, timeout
+- **Semantic Search**: Provider presets, model, dimensions, rate limits, cost tracking, auto-index
+- **Agent Skills**: Export/install SKILL.md to IDEs
+- **Client Config**: Built-in generator for 12+ AI clients
+
+---
+
+## Developer Guide
+
+### Prerequisites
+
+- **Zotero** 7.0+ · **Node.js** 18+ · **npm** · **Git**
+
+### Build
+
+```bash
+git clone https://github.com/X-T-E-R/Zotero-MCP-Neo.git
+cd Zotero-MCP-Neo/zotero-mcp-plugin
+npm install
+npm run build       # → .scaffold/build/
+npm run start       # dev mode with hot reload
+```
+
+### Architecture
+
+```
+AI Client ↔ Streamable HTTP ↔ Zotero Plugin (integrated MCP server)
+                                    │
+                      ┌─────────────┼─────────────┐
+                      │             │             │
+                 src/mcp/      src/modules/   addon/
+                 (V2 tools)    (core services) (UI & i18n)
+```
+
+> See [docs/DESIGN.md](./docs/DESIGN.md) for full architecture and design rationale.
+
+### Contributing
+
+Fork → feature branch → commit → push → Pull Request
+
+---
+
+## Troubleshooting
+
+| Problem | Solution |
+|---|---|
+| Server not starting | Check if port 23120 is in use |
+| AI can't connect | Ensure Zotero is running + server enabled |
+| Tools not showing | Restart AI client after adding config |
+| Timeout errors | Increase timeout in Response Tuning |
+| Semantic search not working | Configure embedding API + build index |
+| Write denied | Adjust write access level in settings |
+
+---
+
+## License
+
+[MIT License](./LICENSE)
+
+## Acknowledgments
+
+- **[cookjohn/zotero-mcp](https://github.com/cookjohn/zotero-mcp)** — The original project. Plugin architecture, search engine, PDF processing, annotation extraction, semantic search, and more all originate from this excellent work.
+- **[Zotero](https://www.zotero.org/)** — The open-source reference manager.
+- **[Model Context Protocol](https://modelcontextprotocol.io/)** — The protocol enabling AI tool integration.
+- **[zotero-plugin-template](https://github.com/windingwind/zotero-plugin-template)** — The plugin scaffold.

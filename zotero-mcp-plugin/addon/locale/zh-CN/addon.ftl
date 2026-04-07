@@ -1,10 +1,10 @@
 startup-begin = 插件加载中
 startup-finish = 插件已就绪
-menuitem-label = Zotero MCP Plugin: 帮助工具样例
-menupopup-label = Zotero MCP Plugin: 弹出菜单
-menuitem-submenulabel = Zotero MCP Plugin：子菜单
-menuitem-filemenulabel = Zotero MCP Plugin: 文件菜单
-prefs-title = Zotero MCP Plugin
+menuitem-label = Zotero MCP Neo: 帮助工具样例
+menupopup-label = Zotero MCP Neo: 弹出菜单
+menuitem-submenulabel = Zotero MCP Neo：子菜单
+menuitem-filemenulabel = Zotero MCP Neo: 文件菜单
+prefs-title = Zotero MCP Neo
 prefs-table-title = 标题
 prefs-table-detail = 详情
 tabpanel-lib-tab-label = 库标签
@@ -18,14 +18,14 @@ codex-cli-instructions =
 
     ▶ 方法 1：CLI 命令（推荐）
     ──────────────────────────────────────────────────────────
-       codex mcp add zotero-mcp http://127.0.0.1:23120/mcp -t http
+       codex mcp add zotero-mcp-neo http://127.0.0.1:23120/mcp -t http
 
     ▶ 方法 2：TOML 配置文件
     ──────────────────────────────────────────────────────────
        1. 打开 ~/.codex/config.toml
        2. 将生成的 TOML 片段添加到 [mcp_servers] 下
        3. 保留 headers 配置块：
-          [mcp_servers."zotero-mcp".headers]
+          [mcp_servers."zotero-mcp-neo".headers]
           "Content-Type" = "application/json"
        4. 保存后重启 Codex CLI 会话
 
@@ -33,7 +33,7 @@ codex-cli-instructions =
     ──────────────────────────────────────────────────────────
        1. 统一使用同一 HTTP 端点与 Content-Type header
        2. 带 headers 的 Claude Code JSON 配置可兼容使用
-       3. 通过一份 zotero-mcp 定义复用到多客户端
+       3. 通过一份 zotero-mcp-neo 定义复用到多客户端
 
     ▶ 验证
     ──────────────────────────────────────────────────────────
@@ -283,13 +283,12 @@ config-guide-json-header = ## 配置片段
 config-guide-steps-header = ## 配置步骤
 config-guide-tools-header = ## 可用工具
 config-guide-tools-list = 
-    - search_library - 搜索 Zotero 文库
-    - get_item_details - 获取文献详细信息
-    - get_item_fulltext - 获取文献全文内容
-    - search_fulltext - 全文搜索
-    - get_collections - 获取收藏夹列表
-    - search_annotations - 搜索注释和标注
-    - 以及更多...
+    - zotero_status - 检查连接和权限
+    - zotero_find - 按关键词搜索，支持过滤器
+    - zotero_list - 浏览集合、条目、批注
+    - zotero_read - 深度读取，内容分页
+    - zotero_write - 创建/更新/删除（默认 dryRun）
+    - zotero_task - [实验性] 异步 AI 任务
 
 config-guide-troubleshooting-header = ## 故障排除
 config-guide-troubleshooting-list = 

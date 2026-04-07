@@ -1,10 +1,10 @@
 startup-begin = Addon is loading
 startup-finish = Addon is ready
-menuitem-label = Zotero MCP Plugin: Helper Examples
-menupopup-label = Zotero MCP Plugin: Menupopup
-menuitem-submenulabel = Zotero MCP Plugin
-menuitem-filemenulabel = Zotero MCP Plugin: File Menuitem
-prefs-title = Zotero MCP Plugin
+menuitem-label = Zotero MCP Neo: Helper Examples
+menupopup-label = Zotero MCP Neo: Menupopup
+menuitem-submenulabel = Zotero MCP Neo
+menuitem-filemenulabel = Zotero MCP Neo: File Menuitem
+prefs-title = Zotero MCP Neo
 prefs-table-title = Title
 prefs-table-detail = Detail
 tabpanel-lib-tab-label = Lib Tab
@@ -18,14 +18,14 @@ codex-cli-instructions =
 
     ▶ Method 1: CLI Command (Recommended)
     ──────────────────────────────────────────────────────────
-       codex mcp add zotero-mcp http://127.0.0.1:23120/mcp -t http
+       codex mcp add zotero-mcp-neo http://127.0.0.1:23120/mcp -t http
 
     ▶ Method 2: TOML Configuration File
     ──────────────────────────────────────────────────────────
        1. Open ~/.codex/config.toml
        2. Add the generated TOML snippet under [mcp_servers]
        3. Keep the headers block:
-          [mcp_servers."zotero-mcp".headers]
+          [mcp_servers."zotero-mcp-neo".headers]
           "Content-Type" = "application/json"
        4. Save and restart Codex CLI session
 
@@ -33,7 +33,7 @@ codex-cli-instructions =
     ──────────────────────────────────────────────────────────
        1. Keep the same HTTP endpoint and Content-Type header
        2. Claude Code style JSON with headers is also compatible
-       3. Use one shared zotero-mcp server definition across clients
+       3. Use one shared zotero-mcp-neo server definition across clients
 
     ▶ Verification
     ──────────────────────────────────────────────────────────
@@ -283,13 +283,12 @@ config-guide-json-header = ## Configuration Snippet
 config-guide-steps-header = ## Configuration Steps
 config-guide-tools-header = ## Available Tools
 config-guide-tools-list = 
-    - search_library - Search Zotero library
-    - get_item_details - Get item details
-    - get_item_fulltext - Get item full text content
-    - search_fulltext - Full text search
-    - get_collections - Get collections list
-    - search_annotations - Search annotations and highlights
-    - And more...
+    - zotero_status - Check connection and permissions
+    - zotero_find - Search by keywords with filters
+    - zotero_list - Browse collections, items, annotations
+    - zotero_read - Deep-read with paginated content
+    - zotero_write - Create/update/delete (dryRun default)
+    - zotero_task - [Experimental] Async AI tasks
 
 config-guide-troubleshooting-header = ## Troubleshooting
 config-guide-troubleshooting-list = 

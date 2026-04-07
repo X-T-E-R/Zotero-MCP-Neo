@@ -11,6 +11,9 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write
+    defaults:
+      run:
+        working-directory: zotero-mcp-plugin
     steps:
       - name: Checkout repository
         uses: actions/checkout@v4
@@ -19,7 +22,8 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version: "20"
-          cache: "npm"
+          cache: npm
+          cache-dependency-path: zotero-mcp-plugin/package-lock.json
 
       - name: Install dependencies
         run: npm ci
@@ -31,19 +35,18 @@ jobs:
         uses: actions/upload-artifact@v4
         with:
           name: build-output-beta
-          path: .scaffold/build/
+          path: zotero-mcp-plugin/.scaffold/build/
 
       - name: Prepare release assets
-        run: npm run prepare-release -- --beta
+        run: npm run prepare-release
 
       - name: Get plugin info
         id: plugin-info
         run: |
           VERSION=$(node -p "require('./package.json').version")
           echo "version=$VERSION" >> $GITHUB_OUTPUT
-          # Copy and rename the xpi file with version number
-          cp .scaffold/build/zotero-mcp-plugin.xpi ./zotero-mcp-plugin-${VERSION}.xpi
-          echo "xpi_filename=zotero-mcp-plugin-${VERSION}.xpi" >> $GITHUB_OUTPUT
+          cp .scaffold/build/zotero-mcp-neo.xpi "${GITHUB_WORKSPACE}/zotero-mcp-neo-${VERSION}.xpi"
+          echo "xpi_filename=zotero-mcp-neo-${VERSION}.xpi" >> $GITHUB_OUTPUT
 
       - name: Create GitHub Release
         id: create_release
@@ -51,7 +54,7 @@ jobs:
         with:
           files: |
             ${{ steps.plugin-info.outputs.xpi_filename }}
-            update-beta.json
+            zotero-mcp-plugin/update-beta.json
           tag_name: v${{ steps.plugin-info.outputs.version }}
           name: Beta Release v${{ steps.plugin-info.outputs.version }}
           body: |

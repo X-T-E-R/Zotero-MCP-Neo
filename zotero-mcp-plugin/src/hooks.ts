@@ -1,4 +1,3 @@
-import { BasicExampleFactory } from "./modules/examples";
 import { httpServer } from "./modules/httpServer"; // 使用单例导出
 import { serverPreferences } from "./modules/serverPreferences";
 import { getString, initLocale } from "./utils/locale";
@@ -8,8 +7,8 @@ import { MCPSettingsService } from "./modules/mcpSettingsService";
 import { registerSemanticIndexColumn, unregisterSemanticIndexColumn, refreshSemanticColumn } from "./modules/semanticIndexColumn";
 
 // Preference keys for semantic search settings
-const PREF_SEMANTIC_ENABLED = 'extensions.zotero.zotero-mcp-plugin.semantic.enabled';
-const PREF_SEMANTIC_AUTO_UPDATE = 'extensions.zotero.zotero-mcp-plugin.semantic.autoUpdate';
+const PREF_SEMANTIC_ENABLED = 'extensions.zotero.zotero-mcp-neo.semantic.enabled';
+const PREF_SEMANTIC_AUTO_UPDATE = 'extensions.zotero.zotero-mcp-neo.semantic.autoUpdate';
 
 // Store notifier ID for cleanup
 let itemNotifierID: string | null = null;
@@ -218,7 +217,7 @@ function registerItemNotifier() {
         handleItemsDeleted(numericIds, extraData);
       }
     }
-  }, ['item'], 'zotero-mcp-plugin-auto-update');
+  }, ['item'], 'zotero-mcp-auto-update');
 
   ztoolkit.log(`[MCP Plugin] Item notifier registered: ${itemNotifierID}`);
 
@@ -388,6 +387,38 @@ async function onStartup() {
 
   ztoolkit.log("[MCP Plugin] [STARTUP] Zotero initialization promises resolved");
 
+  // Register L10n file source so Fluent can find locale-specific FTL files (zh-CN etc.)
+  try {
+    const rootURI = (addon.data as any).rootURI || "";
+    const Cu = Components.utils as any;
+    let L10nReg: any, FileSrc: any;
+    try {
+      // Firefox ESR 115+ (Zotero 7)
+      const mod = Cu.importESModule("resource://gre/modules/L10nRegistry.sys.mjs");
+      L10nReg = mod.L10nRegistry;
+      FileSrc = mod.FileSource;
+    } catch {
+      try {
+        const mod = Cu.import("resource://gre/modules/L10nRegistry.jsm");
+        L10nReg = mod.L10nRegistry;
+        FileSrc = mod.FileSource;
+      } catch { /* ignore */ }
+    }
+    if (L10nReg && FileSrc) {
+      const source = new FileSrc(
+        "zotero-mcp-neo",
+        ["en-US", "zh-CN"],
+        rootURI + "locale/{locale}/",
+      );
+      L10nReg.getInstance().registerSources([source]);
+      ztoolkit.log("[MCP Plugin] L10n file source registered for locales: en-US, zh-CN");
+    } else {
+      ztoolkit.log("[MCP Plugin] L10nRegistry not available, trying fallback", "warn");
+    }
+  } catch (e) {
+    ztoolkit.log(`[MCP Plugin] L10n source registration failed: ${e}`, "warn");
+  }
+
   initLocale();
 
   // Initialize MCP settings with defaults
@@ -429,7 +460,7 @@ async function onStartup() {
     if (isShuttingDown) return; // 关闭时不处理偏好变化
     ztoolkit.log(`[MCP Plugin] Preference changed: ${name}`);
 
-    if (name === "extensions.zotero.zotero-mcp-plugin.mcp.server.port" || name === "extensions.zotero.zotero-mcp-plugin.mcp.server.enabled") {
+    if (name === "extensions.zotero.zotero-mcp-neo.mcp.server.port" || name === "extensions.zotero.zotero-mcp-neo.mcp.server.enabled") {
       try {
         if (httpServer.isServerRunning()) {
           httpServer.stop();
@@ -450,7 +481,12 @@ async function onStartup() {
     }
   });
 
-  BasicExampleFactory.registerPrefs();
+  Zotero.PreferencePanes.register({
+    pluginID: addon.data.config.addonID,
+    src: rootURI + "content/preferences.xhtml",
+    label: getString("prefs-title"),
+    image: `chrome://${addon.data.config.addonRef}/content/icons/favicon.png`,
+  });
 
   await Promise.all(
     Zotero.getMainWindows().map((win) => onMainWindowLoad(win)),
@@ -616,16 +652,16 @@ async function onPrefsEvent(type: string, data: { [key: string]: any }) {
           ztoolkit.log(`===MCP=== [hooks.ts] [DIAGNOSTIC] Preference window available`);
           
           // 检查当前偏好设置状态
-          const currentEnabled = Zotero.Prefs.get("extensions.zotero.zotero-mcp-plugin.mcp.server.enabled", true);
-          const currentPort = Zotero.Prefs.get("extensions.zotero.zotero-mcp-plugin.mcp.server.port", true);
+          const currentEnabled = Zotero.Prefs.get("extensions.zotero.zotero-mcp-neo.mcp.server.enabled", true);
+          const currentPort = Zotero.Prefs.get("extensions.zotero.zotero-mcp-neo.mcp.server.port", true);
           ztoolkit.log(`===MCP=== [hooks.ts] [DIAGNOSTIC] Current prefs at panel load - enabled: ${currentEnabled}, port: ${currentPort}`);
           
           // 检查preference元素是否存在
           trackedSetTimeout(() => {
             try {
               const doc = data.window.document;
-              const enabledElement = doc?.querySelector('#zotero-prefpane-zotero-mcp-plugin-mcp-server-enabled');
-              const portElement = doc?.querySelector('#zotero-prefpane-zotero-mcp-plugin-mcp-server-port');
+              const enabledElement = doc?.querySelector('#zotero-prefpane-zotero-mcp-mcp-server-enabled');
+              const portElement = doc?.querySelector('#zotero-prefpane-zotero-mcp-mcp-server-port');
 
               ztoolkit.log(`===MCP=== [hooks.ts] [DIAGNOSTIC] Preference elements - enabled: ${!!enabledElement}, port: ${!!portElement}`);
 
@@ -683,8 +719,8 @@ function checkFirstInstallation() {
 function showFirstInstallPrompt() {
   try {
     // Use bilingual text for first install prompt
-    const title = "欢迎使用 Zotero MCP 插件 / Welcome to Zotero MCP Plugin";
-    const promptText = "感谢安装 Zotero MCP 插件！为了开始使用，您需要为您的 AI 客户端生成配置文件。是否现在打开设置页面来生成配置？\n\nThank you for installing the Zotero MCP Plugin! To get started, you need to generate configuration files for your AI clients. Would you like to open the settings page now to generate configurations?";
+    const title = "欢迎使用 Zotero MCP Neo / Welcome to Zotero MCP Neo";
+    const promptText = "感谢安装 Zotero MCP Neo！为了开始使用，您需要为您的 AI 客户端生成配置文件。是否现在打开设置页面来生成配置？\n\nThank you for installing the Zotero MCP Neo! To get started, you need to generate configuration files for your AI clients. Would you like to open the settings page now to generate configurations?";
     const openPrefsText = "打开设置 / Open Settings";
     const laterText = "稍后配置 / Configure Later";
     

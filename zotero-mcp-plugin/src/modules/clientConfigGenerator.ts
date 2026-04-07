@@ -22,7 +22,7 @@ export class ClientConfigGenerator {
       name: "codex",
       displayName: "Codex CLI",
       description: "OpenAI Codex command line interface",
-      configTemplate: (port: number, serverName = "zotero-mcp") => ({
+      configTemplate: (port: number, serverName = "zotero-mcp-neo") => ({
         mcp_servers: {
           [serverName]: {
             type: "http",
@@ -33,7 +33,7 @@ export class ClientConfigGenerator {
           }
         }
       }),
-      renderConfig: (port: number, serverName = "zotero-mcp") => {
+      renderConfig: (port: number, serverName = "zotero-mcp-neo") => {
         const safeServerName = ClientConfigGenerator.escapeTomlBasicString(serverName);
         return `[mcp_servers."${safeServerName}"]
 type = "http"
@@ -54,7 +54,7 @@ url = "http://127.0.0.1:${port}/mcp"
         url: `http://127.0.0.1:${port}/mcp`
       }),
       renderConfig: (port: number) => {
-        return `claude mcp add --transport http zotero-mcp http://127.0.0.1:${port}/mcp`;
+        return `claude mcp add --transport http zotero-mcp-neo http://127.0.0.1:${port}/mcp`;
       },
       configLanguage: "bash",
       getInstructions: (port: number = 23120) => [
@@ -64,16 +64,16 @@ url = "http://127.0.0.1:${port}/mcp"
         "",
         "▶ 添加服务器（复制上方命令执行即可）",
         "──────────────────────────────────────────────────────────",
-        `   claude mcp add --transport http zotero-mcp http://127.0.0.1:${port}/mcp`,
+        `   claude mcp add --transport http zotero-mcp-neo http://127.0.0.1:${port}/mcp`,
         "",
         "   如需全局可用（所有项目）:",
-        `   claude mcp add --transport http --scope user zotero-mcp http://127.0.0.1:${port}/mcp`,
+        `   claude mcp add --transport http --scope user zotero-mcp-neo http://127.0.0.1:${port}/mcp`,
         "",
         "▶ 管理命令",
         "──────────────────────────────────────────────────────────",
         "   查看已添加:   claude mcp list",
-        "   查看详情:     claude mcp get zotero-mcp",
-        "   移除服务器:   claude mcp remove zotero-mcp",
+        "   查看详情:     claude mcp get zotero-mcp-neo",
+        "   移除服务器:   claude mcp remove zotero-mcp-neo",
         "   检查状态:     /mcp (在 Claude Code 中)",
         "",
         "▶ 作用域说明",
@@ -95,7 +95,7 @@ url = "http://127.0.0.1:${port}/mcp"
       name: "claude-desktop",
       displayName: "Claude Desktop",
       description: "Anthropic's Claude Desktop application",
-      configTemplate: (port: number, serverName = "zotero-mcp") => ({
+      configTemplate: (port: number, serverName = "zotero-mcp-neo") => ({
         mcpServers: {
           [serverName]: {
             command: "npx",
@@ -110,7 +110,7 @@ url = "http://127.0.0.1:${port}/mcp"
       name: "cline-vscode",
       displayName: "Cline (VS Code)",
       description: "Cline extension for Visual Studio Code",
-      configTemplate: (port: number, serverName = "zotero-mcp") => ({
+      configTemplate: (port: number, serverName = "zotero-mcp-neo") => ({
         mcpServers: {
           [serverName]: {
             command: "npx",
@@ -127,7 +127,7 @@ url = "http://127.0.0.1:${port}/mcp"
       name: "continue-dev",
       displayName: "Continue.dev",
       description: "Continue coding assistant",
-      configTemplate: (port: number, serverName = "zotero-mcp") => ({
+      configTemplate: (port: number, serverName = "zotero-mcp-neo") => ({
         experimental: {
           modelContextProtocolServers: [
             {
@@ -147,7 +147,7 @@ url = "http://127.0.0.1:${port}/mcp"
       name: "cursor",
       displayName: "Cursor",
       description: "AI-powered code editor",
-      configTemplate: (port: number, serverName = "zotero-mcp") => ({
+      configTemplate: (port: number, serverName = "zotero-mcp-neo") => ({
         mcpServers: {
           [serverName]: {
             command: "npx",
@@ -162,7 +162,7 @@ url = "http://127.0.0.1:${port}/mcp"
       name: "cherry-studio",
       displayName: "Cherry Studio",
       description: "AI assistant desktop application",
-      configTemplate: (port: number, serverName = "zotero-mcp") => ({
+      configTemplate: (port: number, serverName = "zotero-mcp-neo") => ({
         mcpServers: {
           [serverName]: {
             type: "streamableHttp",
@@ -179,7 +179,7 @@ url = "http://127.0.0.1:${port}/mcp"
       name: "gemini-cli",
       displayName: "Gemini CLI",
       description: "Google Gemini command line interface",
-      configTemplate: (port: number, serverName = "zotero-mcp") => ({
+      configTemplate: (port: number, serverName = "zotero-mcp-neo") => ({
         mcpServers: {
           [serverName]: {
             httpUrl: `http://127.0.0.1:${port}/mcp`,
@@ -197,7 +197,7 @@ url = "http://127.0.0.1:${port}/mcp"
       name: "chatbox",
       displayName: "Chatbox",
       description: "Desktop AI chat application",
-      configTemplate: (port: number, serverName = "zotero-mcp") => ({
+      configTemplate: (port: number, serverName = "zotero-mcp-neo") => ({
         mcpServers: {
           [serverName]: {
             command: "npx",
@@ -212,7 +212,7 @@ url = "http://127.0.0.1:${port}/mcp"
       name: "trae-ai",
       displayName: "Trae AI",
       description: "AI-powered development assistant",
-      configTemplate: (port: number, serverName = "zotero-mcp") => ({
+      configTemplate: (port: number, serverName = "zotero-mcp-neo") => ({
         mcpServers: {
           [serverName]: {
             command: "npx",
@@ -227,7 +227,7 @@ url = "http://127.0.0.1:${port}/mcp"
       name: "qwen-code",
       displayName: "Qwen Code",
       description: "Qwen Code CLI - AI-powered coding assistant",
-      configTemplate: (port: number, serverName = "zotero-mcp") => ({
+      configTemplate: (port: number, serverName = "zotero-mcp-neo") => ({
         mcpServers: {
           [serverName]: {
             command: "npx",
@@ -238,10 +238,10 @@ url = "http://127.0.0.1:${port}/mcp"
       }),
       getInstructions: (port: number = 23120) => [
         "1. Use Qwen Code's MCP add command:",
-        `   qwen mcp add zotero-mcp http://127.0.0.1:${port}/mcp -t http`,
+        `   qwen mcp add zotero-mcp-neo http://127.0.0.1:${port}/mcp -t http`,
         "",
         "2. Alternatively, add with custom headers and options:",
-        `   qwen mcp add zotero-mcp http://127.0.0.1:${port}/mcp \\`,
+        `   qwen mcp add zotero-mcp-neo http://127.0.0.1:${port}/mcp \\`,
         "     -t http \\",
         "     -H 'Content-Type: application/json' \\",
         "     -H 'User-Agent: Qwen-Code-MCP-Client' \\",
@@ -277,7 +277,7 @@ url = "http://127.0.0.1:${port}/mcp"
       name: "custom-http",
       displayName: "自定义 HTTP 客户端",
       description: "通用 HTTP MCP 客户端配置",
-      configTemplate: (port: number, serverName = "zotero-mcp") => ({
+      configTemplate: (port: number, serverName = "zotero-mcp-neo") => ({
         name: serverName,
         description: "Zotero MCP Server - Research management and citation tools",
         transport: {
@@ -310,10 +310,10 @@ url = "http://127.0.0.1:${port}/mcp"
     }
 
     if (client.renderConfig) {
-      return client.renderConfig(port, serverName || "zotero-mcp");
+      return client.renderConfig(port, serverName || "zotero-mcp-neo");
     }
 
-    const config = client.configTemplate(port, serverName || "zotero-mcp");
+    const config = client.configTemplate(port, serverName || "zotero-mcp-neo");
     return JSON.stringify(config, null, 2);
   }
 
@@ -330,7 +330,7 @@ url = "http://127.0.0.1:${port}/mcp"
 
     const config = this.generateConfig(clientName, port, serverName);
     const instructions = this.getInstructions(clientName, port);
-    const actualServerName = serverName || "zotero-mcp";
+    const actualServerName = serverName || "zotero-mcp-neo";
     const codeLanguage = client.configLanguage || "json";
 
     return `${getString("config-guide-header", { args: { clientName: client.displayName } })}

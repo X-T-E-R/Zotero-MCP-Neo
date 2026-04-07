@@ -582,6 +582,10 @@ export class HttpServer {
               headers: { "Content-Type": "application/json; charset=utf-8" },
               body: JSON.stringify(testResult),
             };
+          } else if (path.startsWith("/file/") && method === "GET") {
+            const attachmentKey = path.substring(6).split("?")[0];
+            result = await this.handleFileRequest(attachmentKey, output);
+            if (result === null) return;
           } else if (path.startsWith("/ping")) {
             const pingResult = {
               status: 200,
@@ -719,17 +723,113 @@ export class HttpServer {
   };
 
 /**
+ * Handle file download request for PDF attachments
+ */
+private async handleFileRequest(
+  attachmentKey: string,
+  output: any,
+): Promise<any | null> {
+  const { MCPSettingsService } = await import("./mcpSettingsService");
+  const allowed = MCPSettingsService.get("mcp.allowFileAccess") === true;
+  if (!allowed) {
+    return {
+      status: 403,
+      statusText: "Forbidden",
+      headers: { "Content-Type": "application/json; charset=utf-8" },
+      body: JSON.stringify({ error: "File access is disabled. Enable it in plugin preferences." }),
+    };
+  }
+  if (!attachmentKey) {
+    return {
+      status: 400,
+      statusText: "Bad Request",
+      headers: { "Content-Type": "application/json; charset=utf-8" },
+      body: JSON.stringify({ error: "Missing attachment key" }),
+    };
+  }
+  try {
+    const libID = Zotero.Libraries.userLibraryID;
+    const item = Zotero.Items.getByLibraryAndKey(libID, attachmentKey);
+    if (!item) {
+      return {
+        status: 404,
+        statusText: "Not Found",
+        headers: { "Content-Type": "application/json; charset=utf-8" },
+        body: JSON.stringify({ error: `Attachment ${attachmentKey} not found` }),
+      };
+    }
+    const filePath = await item.getFilePathAsync?.() || item.getFilePath?.();
+    if (!filePath) {
+      return {
+        status: 404,
+        statusText: "Not Found",
+        headers: { "Content-Type": "application/json; charset=utf-8" },
+        body: JSON.stringify({ error: "No file associated with this attachment" }),
+      };
+    }
+    const file = Cc["@mozilla.org/file/local;1"].createInstance(Ci.nsIFile);
+    file.initWithPath(filePath);
+    if (!file.exists()) {
+      return {
+        status: 404,
+        statusText: "Not Found",
+        headers: { "Content-Type": "application/json; charset=utf-8" },
+        body: JSON.stringify({ error: "File not found on disk" }),
+      };
+    }
+    const contentType = item.attachmentContentType || "application/octet-stream";
+    const fileSize = file.fileSize;
+    const filename = file.leafName;
+    const headerStr =
+      `HTTP/1.1 200 OK\r\n` +
+      `Content-Type: ${contentType}\r\n` +
+      `Content-Length: ${fileSize}\r\n` +
+      `Content-Disposition: attachment; filename="${filename}"\r\n` +
+      `Access-Control-Allow-Origin: *\r\n` +
+      `Connection: close\r\n` +
+      `\r\n`;
+    output.write(headerStr, headerStr.length);
+    const fis = Cc["@mozilla.org/network/file-input-stream;1"].createInstance(Ci.nsIFileInputStream);
+    fis.init(file, 0x01, 0, 0);
+    const bis = Cc["@mozilla.org/binaryinputstream;1"].createInstance(Ci.nsIBinaryInputStream);
+    bis.setInputStream(fis);
+    const bos = Cc["@mozilla.org/binaryoutputstream;1"].createInstance(Ci.nsIBinaryOutputStream);
+    bos.setOutputStream(output);
+    const CHUNK = 65536;
+    let remaining = fileSize;
+    while (remaining > 0) {
+      const toRead = Math.min(CHUNK, remaining);
+      const bytes = bis.readBytes(toRead);
+      bos.writeBytes(bytes, bytes.length);
+      remaining -= toRead;
+    }
+    bis.close();
+    fis.close();
+    bos.flush();
+    return null;
+  } catch (error) {
+    ztoolkit.log(`[HttpServer] File request error: ${error}`, "error");
+    return {
+      status: 500,
+      statusText: "Internal Server Error",
+      headers: { "Content-Type": "application/json; charset=utf-8" },
+      body: JSON.stringify({ error: `Failed to serve file: ${error}` }),
+    };
+  }
+}
+
+/**
  * Get comprehensive capabilities and API documentation
  */
 private getCapabilities() {
   return {
     serverInfo: {
-      name: "Zotero MCP Plugin",
+      name: "Zotero MCP Neo",
       version: "1.1.0",
       description: "Model Context Protocol integration for Zotero research management",
       author: "Zotero MCP Team",
-      repository: "https://github.com/zotero/zotero-mcp",
-      documentation: "https://github.com/zotero/zotero-mcp/blob/main/README.md"
+      repository: "https://github.com/X-T-E-R/Zotero-MCP-Neo",
+      documentation: "https://github.com/X-T-E-R/Zotero-MCP-Neo/blob/main/README.md"
     },
     protocols: {
       mcp: {

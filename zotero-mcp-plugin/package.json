@@ -1,24 +1,24 @@
 {
-  "name": "zotero-mcp-plugin",
+  "name": "zotero-mcp-neo",
   "type": "module",
-  "version": "1.4.1",
-  "description": "Zotero MCP Plugin",
+  "version": "2.0.1",
+  "description": "Zotero MCP Neo — A redesigned MCP server for Zotero with 6 unified tools",
   "config": {
-    "addonName": "Zotero MCP Plugin",
-    "addonID": "zotero-mcp-plugin@autoagent.my",
-    "addonRef": "zotero-mcp-plugin",
-    "addonInstance": "ZoteroMCP",
-    "prefsPrefix": "extensions.zotero.zotero-mcp-plugin"
+    "addonName": "Zotero MCP Neo",
+    "addonID": "zotero-mcp-neo@xter.org",
+    "addonRef": "zotero-mcp-neo",
+    "addonInstance": "ZoteroMCPNeo",
+    "prefsPrefix": "extensions.zotero.zotero-mcp-neo"
   },
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/cookjohn/zotero-mcp.git"
+    "url": "git+https://github.com/X-T-E-R/Zotero-MCP-Neo.git"
   },
-  "author": "cookjohn",
+  "author": "X-T-E-R",
   "bugs": {
-    "url": "https://github.com/cookjohn/zotero-mcp/issues"
+    "url": "https://github.com/X-T-E-R/Zotero-MCP-Neo/issues"
   },
-  "homepage": "https://github.com/cookjohn/zotero-mcp#readme",
+  "homepage": "https://github.com/X-T-E-R/Zotero-MCP-Neo#readme",
   "license": "MIT",
   "scripts": {
     "start": "zotero-plugin serve",

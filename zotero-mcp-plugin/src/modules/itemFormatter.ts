@@ -1,3 +1,4 @@
+import { extractCitekey } from "../mcp/utils";
 declare let ztoolkit: ZToolkit;
 
 /**
@@ -6,14 +7,23 @@ declare let ztoolkit: ZToolkit;
  * @returns A JSON object with essential item details.
  */
 export function formatItemBrief(item: Zotero.Item): Record<string, any> {
+  const year = item.getField("date")?.match(/\d{4}/)?.[0] || "";
+  const allCreators = item.getCreators();
+  const MAX_BRIEF = 3;
+  let creatorsStr = allCreators
+    .slice(0, MAX_BRIEF)
+    .map((c: any) => `${c.firstName || ""} ${c.lastName || ""}`.trim())
+    .join(", ");
+  if (allCreators.length > MAX_BRIEF) {
+    creatorsStr += ` et al. (${allCreators.length} total)`;
+  }
   return {
     key: item.key,
+    citekey: getCitationKeyFromItem(item),
     title: item.getField("title") || "No Title",
-    creators: item
-      .getCreators()
-      .map((c) => `${c.firstName || ""} ${c.lastName || ""}`.trim())
-      .join(", "),
-    date: item.getField("date")?.match(/\d{4}/)?.[0] || "", // Extract year
+    creators: creatorsStr,
+    year,
+    itemType: Zotero.ItemTypes?.getName?.(item.itemTypeID) || "",
   };
 }
 
@@ -51,8 +61,9 @@ export async function formatItem(
   }
   const formattedItem: Record<string, any> = {
     key: item.key,
-    itemType: item.itemType,
+    itemType: Zotero.ItemTypes?.getName?.(item.itemTypeID) || "",
     zoteroUrl: `zotero://select/library/items/${item.key}`,
+    citekey: getCitationKeyFromItem(item),
   };
 
   // 安全的字符串获取函数 - 与其他模块保持一致
@@ -158,13 +169,20 @@ export async function formatItem(
           break;
         case "creators":
           try {
-            formattedItem[field] = item.getCreators().map((creator) => ({
+            const MAX_CREATORS = 3;
+            const allCreators = item.getCreators();
+            const mapped = allCreators.slice(0, MAX_CREATORS).map((creator: any) => ({
               firstName: safeGetString(creator.firstName),
               lastName: safeGetString(creator.lastName),
               creatorType: safeGetString(
                 Zotero.CreatorTypes.getName(creator.creatorTypeID)
               ) || "unknown",
             }));
+            formattedItem[field] = mapped;
+            if (allCreators.length > MAX_CREATORS) {
+              formattedItem.creatorsTruncated = true;
+              formattedItem.creatorsTotal = allCreators.length;
+            }
           } catch (e) {
             ztoolkit.log(
               `[ItemFormatter] Error getting creators: ${e}`,
@@ -213,6 +231,10 @@ export async function formatItem(
             formattedItem[field] = "";
           }
           break;
+        case "citationKey":
+        case "citekey":
+          formattedItem[field] = getCitationKeyFromItem(item);
+          break;
         default:
           try {
             const value = item.getField(field);
@@ -233,6 +255,30 @@ export async function formatItem(
   }
 
   return formattedItem;
+}
+
+function getCitationKeyFromItem(item: Zotero.Item): string | null {
+  try {
+    // Try Better BibTeX API first (most reliable for BBT users)
+    try {
+      const bbt = (Zotero as any).BetterBibTeX;
+      if (bbt?.KeyManager) {
+        const key = bbt.KeyManager.get(item.id)?.citationKey
+          || bbt.KeyManager.get(item.id)?.citekey;
+        if (key) return key;
+      }
+    } catch { /* BBT not installed, fall through */ }
+
+    // Fallback: extract from extra field
+    const extra = String(item.getField("extra") || "");
+    return extractCitekey(extra);
+  } catch (error) {
+    ztoolkit.log(
+      `[ItemFormatter] Error extracting citation key for ${item.key}: ${error}`,
+      "error",
+    );
+    return null;
+  }
 }
 
 /**

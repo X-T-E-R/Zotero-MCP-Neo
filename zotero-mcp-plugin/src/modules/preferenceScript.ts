@@ -3,16 +3,23 @@ import { getString } from "../utils/locale";
 import { ClientConfigGenerator } from "./clientConfigGenerator";
 
 export async function registerPrefsScripts(_window: Window) {
-  // This function is called when the prefs window is opened
-  // See addon/content/preferences.xhtml onpaneload
   ztoolkit.log(`[PreferenceScript] [DIAGNOSTIC] Registering preference scripts...`);
   
   addon.data.prefs = { window: _window };
+
+  // Ensure the preference pane document has the FTL loaded for l10n
+  try {
+    (_window as any).MozXULElement?.insertFTLIfNeeded?.(
+      `${config.addonRef}-preferences.ftl`,
+    );
+  } catch (e) {
+    ztoolkit.log(`[PreferenceScript] FTL insertion failed (non-critical): ${e}`, "warn");
+  }
   
   // 诊断当前偏好设置状态
   try {
-    const currentEnabled = Zotero.Prefs.get("extensions.zotero.zotero-mcp-plugin.mcp.server.enabled", true);
-    const currentPort = Zotero.Prefs.get("extensions.zotero.zotero-mcp-plugin.mcp.server.port", true);
+    const currentEnabled = Zotero.Prefs.get("extensions.zotero.zotero-mcp-neo.mcp.server.enabled", true);
+    const currentPort = Zotero.Prefs.get("extensions.zotero.zotero-mcp-neo.mcp.server.port", true);
     ztoolkit.log(`[PreferenceScript] [DIAGNOSTIC] Current preferences - enabled: ${currentEnabled}, port: ${currentPort}`);
     
     // 检查是否是环境兼容性问题
@@ -24,7 +31,7 @@ export async function registerPrefsScripts(_window: Window) {
       ztoolkit.log(`[PreferenceScript] [DIAGNOSTIC] Found ${prefElements.length} preference-bound elements`);
       
       // 特别检查服务器启用元素
-      const serverEnabledElement = doc.querySelector('#zotero-prefpane-zotero-mcp-plugin-mcp-server-enabled');
+      const serverEnabledElement = doc.querySelector('#zotero-prefpane-zotero-mcp-mcp-server-enabled');
       if (serverEnabledElement) {
         ztoolkit.log(`[PreferenceScript] [DIAGNOSTIC] Server enabled element found, initial checked state: ${serverEnabledElement.hasAttribute('checked')}`);
       } else {
@@ -48,7 +55,7 @@ function bindPrefEvents() {
   
   if (serverEnabledCheckbox) {
     // Initialize checkbox state
-    const currentEnabled = Zotero.Prefs.get("extensions.zotero.zotero-mcp-plugin.mcp.server.enabled", true);
+    const currentEnabled = Zotero.Prefs.get("extensions.zotero.zotero-mcp-neo.mcp.server.enabled", true);
     if (currentEnabled !== false) {
       serverEnabledCheckbox.setAttribute('checked', 'true');
     } else {
@@ -63,11 +70,11 @@ function bindPrefEvents() {
       ztoolkit.log(`[PreferenceScript] Checkbox command event - checked: ${checked}`);
       
       // Update preference manually
-      Zotero.Prefs.set("extensions.zotero.zotero-mcp-plugin.mcp.server.enabled", checked, true);
+      Zotero.Prefs.set("extensions.zotero.zotero-mcp-neo.mcp.server.enabled", checked, true);
       ztoolkit.log(`[PreferenceScript] Updated preference to: ${checked}`);
       
       // Verify the preference was set
-      const verify = Zotero.Prefs.get("extensions.zotero.zotero-mcp-plugin.mcp.server.enabled", true);
+      const verify = Zotero.Prefs.get("extensions.zotero.zotero-mcp-neo.mcp.server.enabled", true);
       ztoolkit.log(`[PreferenceScript] Verified preference value: ${verify}`);
       
       // Directly control server since observer isn't working
@@ -77,7 +84,7 @@ function bindPrefEvents() {
           if (checked) {
             ztoolkit.log(`[PreferenceScript] Starting server manually...`);
             if (!httpServer.isServerRunning()) {
-              const portPref = Zotero.Prefs.get("extensions.zotero.zotero-mcp-plugin.mcp.server.port", true);
+              const portPref = Zotero.Prefs.get("extensions.zotero.zotero-mcp-neo.mcp.server.port", true);
               const port = typeof portPref === 'number' ? portPref : 23120;
               httpServer.start(port);
               ztoolkit.log(`[PreferenceScript] Server started on port ${port}`);
@@ -120,9 +127,111 @@ function bindPrefEvents() {
           getString("pref-server-port-invalid" as any),
         );
         // Reset to previous valid value
-        const originalPort = Zotero.Prefs.get("extensions.zotero.zotero-mcp-plugin.mcp.server.port", true) || 23120;
+        const originalPort = Zotero.Prefs.get("extensions.zotero.zotero-mcp-neo.mcp.server.port", true) || 23120;
         portInput.value = originalPort.toString();
       }
+    }
+  });
+
+  // ── Write Level dropdown manual binding ──
+  const writeLevelSelect = doc?.querySelector(
+    `#zotero-prefpane-${config.addonRef}-write-level`,
+  ) as HTMLSelectElement;
+  const customOptionsBox = doc?.querySelector("#write-custom-options") as HTMLElement;
+
+  function updateWriteCustomVisibility() {
+    if (!customOptionsBox || !writeLevelSelect) return;
+    customOptionsBox.style.display = writeLevelSelect.value === "custom" ? "" : "none";
+  }
+
+  if (writeLevelSelect) {
+    const currentLevel = Zotero.Prefs.get("extensions.zotero.zotero-mcp-neo.dangerous.writeLevel", true);
+    writeLevelSelect.value = String(currentLevel || "readonly");
+    updateWriteCustomVisibility();
+    writeLevelSelect.addEventListener("change", () => {
+      Zotero.Prefs.set("extensions.zotero.zotero-mcp-neo.dangerous.writeLevel", writeLevelSelect.value, true);
+      updateWriteCustomVisibility();
+    });
+  }
+
+  // ── Skills export ──
+  const skillTargetSelect = doc?.querySelector("#skill-target-select") as HTMLSelectElement;
+  const exportSkillButton = doc?.querySelector("#export-skill-button") as HTMLButtonElement;
+  const installSkillButton = doc?.querySelector("#install-skill-button") as HTMLButtonElement;
+  const skillMessage = doc?.querySelector("#skill-export-message") as HTMLElement;
+
+  function getSkillContent(): string {
+    const port = parseInt(portInput?.value || "23120", 10);
+    return generateSkillMd(port);
+  }
+
+  exportSkillButton?.addEventListener("click", async () => {
+    try {
+      const target = skillTargetSelect?.value || "clipboard";
+      const content = getSkillContent();
+      if (target === "clipboard") {
+        await ClientConfigGenerator.copyToClipboard(content);
+        if (skillMessage) skillMessage.textContent = getString("pref-skills-copied" as any);
+      } else {
+        const fp = Cc["@mozilla.org/filepicker;1"].createInstance(Ci.nsIFilePicker);
+        fp.init(addon.data.prefs!.window as any, "Export SKILL.md", Ci.nsIFilePicker.modeSave);
+        fp.defaultString = "SKILL.md";
+        fp.appendFilter("Markdown", "*.md");
+        const rv = await new Promise<number>((resolve) => fp.open(resolve));
+        if (rv === Ci.nsIFilePicker.returnOK || rv === Ci.nsIFilePicker.returnReplace) {
+          const file = fp.file;
+          const os = Cc["@mozilla.org/network/file-output-stream;1"].createInstance(Ci.nsIFileOutputStream);
+          os.init(file, 0x02 | 0x08 | 0x20, 0o644, 0);
+          const converter = Cc["@mozilla.org/intl/converter-output-stream;1"].createInstance(Ci.nsIConverterOutputStream);
+          (converter as any).init(os, "UTF-8", 0, 0);
+          converter.writeString(content);
+          converter.close();
+          if (skillMessage) skillMessage.textContent = getString("pref-skills-export-success" as any);
+        }
+      }
+    } catch (error) {
+      if (skillMessage) skillMessage.textContent = `Error: ${error}`;
+    }
+  });
+
+  installSkillButton?.addEventListener("click", async () => {
+    try {
+      const target = skillTargetSelect?.value || "cursor";
+      const content = getSkillContent();
+      const homeDir = Cc["@mozilla.org/file/directory_service;1"]
+        .getService(Ci.nsIProperties)
+        .get("Home", Ci.nsIFile);
+      const pathMap: Record<string, string> = {
+        "cursor": ".cursor/skills/zotero-mcp-neo",
+        "claude-code": ".claude/skills/zotero-mcp-neo",
+        "codex": ".codex/skills/zotero-mcp-neo",
+      };
+      const relPath = pathMap[target];
+      if (!relPath) {
+        if (skillMessage) skillMessage.textContent = getString("pref-skills-install-error" as any);
+        return;
+      }
+      const parts = relPath.split("/");
+      const dir = homeDir.clone();
+      for (const p of parts) {
+        dir.append(p);
+      }
+      if (!dir.exists()) {
+        dir.create(Ci.nsIFile.DIRECTORY_TYPE as number, 0o755);
+      }
+      const skillFile = dir.clone();
+      skillFile.append("SKILL.md");
+      const os = Cc["@mozilla.org/network/file-output-stream;1"].createInstance(Ci.nsIFileOutputStream);
+      os.init(skillFile, 0x02 | 0x08 | 0x20, 0o644, 0);
+      const converter = Cc["@mozilla.org/intl/converter-output-stream;1"].createInstance(Ci.nsIConverterOutputStream);
+      (converter as any).init(os, "UTF-8", 0, 0);
+      converter.writeString(content);
+      converter.close();
+      if (skillMessage) {
+        skillMessage.textContent = `${getString("pref-skills-install-success" as any)} ${dir.path}`;
+      }
+    } catch (error) {
+      if (skillMessage) skillMessage.textContent = `${getString("pref-skills-install-error" as any)}: ${error}`;
     }
   });
 
@@ -140,7 +249,7 @@ function bindPrefEvents() {
   generateButton?.addEventListener("click", () => {
     try {
       const clientType = clientSelect?.value || "claude-desktop";
-      const serverName = serverNameInput?.value?.trim() || "zotero-mcp";
+      const serverName = serverNameInput?.value?.trim() || "zotero-mcp-neo";
       const port = parseInt(portInput?.value || "23120", 10);
 
       // Generate configuration
@@ -233,7 +342,7 @@ function bindPrefEvents() {
   bindSemanticStatsSettings(doc);
 }
 
-const PREF_SEMANTIC_ENABLED = 'extensions.zotero.zotero-mcp-plugin.semantic.enabled';
+const PREF_SEMANTIC_ENABLED = 'extensions.zotero.zotero-mcp-neo.semantic.enabled';
 
 /**
  * Bind semantic search enable/disable toggle
@@ -354,7 +463,7 @@ function bindEmbeddingSettings(doc: Document) {
 
   // Initialize provider select from saved apiBase
   if (providerSelect) {
-    const savedApiBase = Zotero.Prefs.get("extensions.zotero.zotero-mcp-plugin.embedding.apiBase", true) as string;
+    const savedApiBase = Zotero.Prefs.get("extensions.zotero.zotero-mcp-neo.embedding.apiBase", true) as string;
     providerSelect.value = detectProvider(savedApiBase || "");
   }
 
@@ -366,10 +475,10 @@ function bindEmbeddingSettings(doc: Document) {
     }
   };
 
-  initValue(apiBaseInput, "extensions.zotero.zotero-mcp-plugin.embedding.apiBase", "https://api.openai.com/v1");
-  initValue(apiKeyInput, "extensions.zotero.zotero-mcp-plugin.embedding.apiKey", "");
-  initValue(modelInput, "extensions.zotero.zotero-mcp-plugin.embedding.model", "text-embedding-3-small");
-  initValue(dimensionsInput, "extensions.zotero.zotero-mcp-plugin.embedding.dimensions", "512");
+  initValue(apiBaseInput, "extensions.zotero.zotero-mcp-neo.embedding.apiBase", "https://api.openai.com/v1");
+  initValue(apiKeyInput, "extensions.zotero.zotero-mcp-neo.embedding.apiKey", "");
+  initValue(modelInput, "extensions.zotero.zotero-mcp-neo.embedding.model", "text-embedding-3-small");
+  initValue(dimensionsInput, "extensions.zotero.zotero-mcp-neo.embedding.dimensions", "512");
 
   // Check if model supports custom dimensions
   const supportsCustomDimensions = (model: string) => model.includes('text-embedding-3');
@@ -392,7 +501,7 @@ function bindEmbeddingSettings(doc: Document) {
     if (dimensionsRow && testResult) {
       if (!supportsCustom) {
         // For non-supporting models, show info about auto-detection
-        const detectedDims = Zotero.Prefs.get("extensions.zotero.zotero-mcp-plugin.embedding.detectedDimensions", true);
+        const detectedDims = Zotero.Prefs.get("extensions.zotero.zotero-mcp-neo.embedding.detectedDimensions", true);
         if (detectedDims) {
           testResult.textContent = `${getString("pref-embedding-detected-dims" as any) || "Detected dimensions"}: ${detectedDims}`;
           testResult.style.color = "#666";
@@ -414,7 +523,7 @@ function bindEmbeddingSettings(doc: Document) {
         // Only fill in API Base URL
         if (apiBaseInput) {
           apiBaseInput.value = preset.apiBase;
-          Zotero.Prefs.set("extensions.zotero.zotero-mcp-plugin.embedding.apiBase", preset.apiBase, true);
+          Zotero.Prefs.set("extensions.zotero.zotero-mcp-neo.embedding.apiBase", preset.apiBase, true);
         }
 
         // Update model placeholder hint (don't change the value)
@@ -447,14 +556,14 @@ function bindEmbeddingSettings(doc: Document) {
     });
   };
 
-  bindSave(apiBaseInput, "extensions.zotero.zotero-mcp-plugin.embedding.apiBase");
-  bindSave(apiKeyInput, "extensions.zotero.zotero-mcp-plugin.embedding.apiKey");
-  bindSave(dimensionsInput, "extensions.zotero.zotero-mcp-plugin.embedding.dimensions", true);
+  bindSave(apiBaseInput, "extensions.zotero.zotero-mcp-neo.embedding.apiBase");
+  bindSave(apiKeyInput, "extensions.zotero.zotero-mcp-neo.embedding.apiKey");
+  bindSave(dimensionsInput, "extensions.zotero.zotero-mcp-neo.embedding.dimensions", true);
 
   // Model change handler - update dimensions visibility and clear detected dimensions
   modelInput?.addEventListener("change", async () => {
     const model = modelInput.value;
-    Zotero.Prefs.set("extensions.zotero.zotero-mcp-plugin.embedding.model", model, true);
+    Zotero.Prefs.set("extensions.zotero.zotero-mcp-neo.embedding.model", model, true);
     ztoolkit.log(`[PreferenceScript] Saved embedding pref: model = ${model}`);
 
     // Clear detected dimensions when model changes
@@ -549,7 +658,7 @@ function bindEmbeddingSettings(doc: Document) {
           testResult.style.color = "#ef6c00";
 
           // Save detected dimensions but don't update config dimensions
-          Zotero.Prefs.set("extensions.zotero.zotero-mcp-plugin.embedding.detectedDimensions", dims, true);
+          Zotero.Prefs.set("extensions.zotero.zotero-mcp-neo.embedding.detectedDimensions", dims, true);
         } else {
           // No mismatch or no existing vectors - safe to update
           testResult.textContent = getString("pref-embedding-test-success" as any) + ` (${dims} dims)`;
@@ -558,12 +667,12 @@ function bindEmbeddingSettings(doc: Document) {
           // Update dimensions
           if (dims > 0) {
             // Save detected dimensions
-            Zotero.Prefs.set("extensions.zotero.zotero-mcp-plugin.embedding.detectedDimensions", dims, true);
+            Zotero.Prefs.set("extensions.zotero.zotero-mcp-neo.embedding.detectedDimensions", dims, true);
 
             // Only update config dimensions for models that support custom dimensions
             if (supportsCustomDimensions(model) && dimensionsInput) {
               dimensionsInput.value = String(dims);
-              Zotero.Prefs.set("extensions.zotero.zotero-mcp-plugin.embedding.dimensions", dims, true);
+              Zotero.Prefs.set("extensions.zotero.zotero-mcp-neo.embedding.dimensions", dims, true);
             }
 
             // Update embedding service
@@ -600,10 +709,10 @@ function updateEmbeddingServiceConfig() {
     const { getEmbeddingService } = require("./semantic/embeddingService");
     const embeddingService = getEmbeddingService();
 
-    const apiBase = Zotero.Prefs.get("extensions.zotero.zotero-mcp-plugin.embedding.apiBase", true) || "";
-    const apiKey = Zotero.Prefs.get("extensions.zotero.zotero-mcp-plugin.embedding.apiKey", true) || "";
-    const model = Zotero.Prefs.get("extensions.zotero.zotero-mcp-plugin.embedding.model", true) || "";
-    const dimensions = Zotero.Prefs.get("extensions.zotero.zotero-mcp-plugin.embedding.dimensions", true);
+    const apiBase = Zotero.Prefs.get("extensions.zotero.zotero-mcp-neo.embedding.apiBase", true) || "";
+    const apiKey = Zotero.Prefs.get("extensions.zotero.zotero-mcp-neo.embedding.apiKey", true) || "";
+    const model = Zotero.Prefs.get("extensions.zotero.zotero-mcp-neo.embedding.model", true) || "";
+    const dimensions = Zotero.Prefs.get("extensions.zotero.zotero-mcp-neo.embedding.dimensions", true);
 
     embeddingService.updateConfig({
       apiBase: apiBase as string,
@@ -650,9 +759,9 @@ function bindApiUsageStats(doc: Document) {
     }
   };
 
-  initRateLimitValue(rpmInput, "extensions.zotero.zotero-mcp-plugin.embedding.rpm", "60");
-  initRateLimitValue(tpmInput, "extensions.zotero.zotero-mcp-plugin.embedding.tpm", "150000");
-  initRateLimitValue(costInput, "extensions.zotero.zotero-mcp-plugin.embedding.costPer1M", "0.02");
+  initRateLimitValue(rpmInput, "extensions.zotero.zotero-mcp-neo.embedding.rpm", "60");
+  initRateLimitValue(tpmInput, "extensions.zotero.zotero-mcp-neo.embedding.tpm", "150000");
+  initRateLimitValue(costInput, "extensions.zotero.zotero-mcp-neo.embedding.costPer1M", "0.02");
 
   // Save rate limit on change
   const bindRateLimitSave = (input: HTMLInputElement, prefKey: string, isFloat = false) => {
@@ -671,9 +780,9 @@ function bindApiUsageStats(doc: Document) {
     });
   };
 
-  bindRateLimitSave(rpmInput, "extensions.zotero.zotero-mcp-plugin.embedding.rpm");
-  bindRateLimitSave(tpmInput, "extensions.zotero.zotero-mcp-plugin.embedding.tpm");
-  bindRateLimitSave(costInput, "extensions.zotero.zotero-mcp-plugin.embedding.costPer1M", true);
+  bindRateLimitSave(rpmInput, "extensions.zotero.zotero-mcp-neo.embedding.rpm");
+  bindRateLimitSave(tpmInput, "extensions.zotero.zotero-mcp-neo.embedding.tpm");
+  bindRateLimitSave(costInput, "extensions.zotero.zotero-mcp-neo.embedding.costPer1M", true);
 
   // Load usage stats on page load
   loadApiUsageStats();
@@ -752,9 +861,9 @@ function updateEmbeddingServiceRateLimits() {
     const { getEmbeddingService } = require("./semantic/embeddingService");
     const embeddingService = getEmbeddingService();
 
-    const rpm = Zotero.Prefs.get("extensions.zotero.zotero-mcp-plugin.embedding.rpm", true);
-    const tpm = Zotero.Prefs.get("extensions.zotero.zotero-mcp-plugin.embedding.tpm", true);
-    const costPer1M = Zotero.Prefs.get("extensions.zotero.zotero-mcp-plugin.embedding.costPer1M", true);
+    const rpm = Zotero.Prefs.get("extensions.zotero.zotero-mcp-neo.embedding.rpm", true);
+    const tpm = Zotero.Prefs.get("extensions.zotero.zotero-mcp-neo.embedding.tpm", true);
+    const costPer1M = Zotero.Prefs.get("extensions.zotero.zotero-mcp-neo.embedding.costPer1M", true);
 
     embeddingService.setRateLimitConfig({
       rpm: rpm ? parseInt(String(rpm), 10) : 60,
@@ -1215,7 +1324,7 @@ function bindSemanticStatsSettings(doc: Document) {
       if (dimensionsEl) {
         if (stats.indexStats.storedDimensions) {
           // Get configured dimensions from prefs to show comparison
-          const configuredDims = Zotero.Prefs.get("extensions.zotero.zotero-mcp-plugin.embedding.dimensions", true);
+          const configuredDims = Zotero.Prefs.get("extensions.zotero.zotero-mcp-neo.embedding.dimensions", true);
           const configuredDimsNum = configuredDims ? parseInt(String(configuredDims), 10) : null;
           if (configuredDimsNum && configuredDimsNum !== stats.indexStats.storedDimensions) {
             dimensionsEl.textContent = `${stats.indexStats.storedDimensions} (${getString("pref-semantic-stats-dimensions-mismatch" as any) || "mismatch"}: ${configuredDims})`;
@@ -1380,3 +1489,88 @@ function bindSemanticStatsSettings(doc: Document) {
     }
   }
 }
+
+function generateSkillMd(port: number): string {
+  return `---
+name: zotero-mcp
+description: Uses Zotero MCP V2 unified tools (zotero_status/list/find/read/write) for safe read/write automation with dry-run-first workflow. Use when users ask to query Zotero library, manage collections/items/notes, or perform any Zotero-related task.
+---
+
+# Zotero MCP Safe Ops (V2)
+
+## Trigger Keywords
+
+Use this skill when the user mentions: zotero, bibliography, references, papers, citations,
+zotero_write, create_item, create_note, add_to_collection, trash, delete_collection,
+search papers, read PDF, browse collection, organize library.
+
+## Connection
+
+MCP server runs at: http://127.0.0.1:${port}/mcp (Streamable HTTP transport).
+
+## V2 Tool Reference (6 unified tools)
+
+| Tool | Purpose | Safety |
+|------|---------|--------|
+| zotero_status | Check connection, permissions, runtime config | Read-only |
+| zotero_list | Browse collections/items by scope (no query needed) | Read-only |
+| zotero_find | Search items/collections/fulltext/annotations by keyword | Read-only |
+| zotero_read | Read single entity details by key (supports pagination) | Read-only |
+| zotero_write | Unified write operations (10 actions), dryRun=true by default | **Dangerous** |
+| zotero_task | [Experimental] Async AI tasks (not implemented yet) | N/A |
+
+## Core Safety Rules
+
+1. All zotero_write calls MUST use dryRun: true first.
+2. Only execute with dryRun: false after user explicitly confirms the preview.
+3. After real writes, verify results with zotero_read or zotero_list.
+4. Test data must be cleaned up with zotero_write(action:"trash").
+5. Always distinguish: executed / preview only / cleaned up.
+
+## Quick Examples
+
+**Browse library:**
+\`\`\`json
+{"scope": "library"}
+\`\`\`
+
+**Search:**
+\`\`\`json
+{"query": "neural network", "include": ["abstract", "tags"]}
+\`\`\`
+
+**Read item:**
+\`\`\`json
+{"key": "<ITEM_KEY>", "sections": ["metadata", "abstract", "notes"]}
+\`\`\`
+
+**Write (preview first):**
+\`\`\`json
+{"action": "create_item", "params": {"itemType": "journalArticle", "title": "..."}, "dryRun": true}
+\`\`\`
+
+## Write Actions
+
+| Action | Required Params |
+|--------|----------------|
+| create_item | itemType, title |
+| create_note | note, itemKey |
+| create_collection | name |
+| update_item | itemKey, fields/tags |
+| update_note | noteKey, note |
+| add_to_collection | itemKeys, targetCollectionKey |
+| remove_from_collection | itemKeys, collectionKey |
+| rename_collection | collectionKey, newName |
+| trash | itemKeys |
+| delete_collection | collectionKey |
+
+## Response Format
+
+All tools return unified JSON:
+- Success: \`{"ok": true, ...data}\`
+- Failure: \`{"ok": false, "code": "ERROR_CODE", "error": "...", "suggestion": "..."}\`
+
+Error codes: NOT_FOUND, PERMISSION_DENIED, INVALID_PARAMS, TIMEOUT, NOT_AVAILABLE.
+`;
+}
+

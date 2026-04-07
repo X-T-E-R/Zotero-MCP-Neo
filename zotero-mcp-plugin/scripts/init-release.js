@@ -40,7 +40,7 @@ function checkRequiredFiles() {
     "package.json",
     "update.json",
     "update-beta.json",
-    path.join(".scaffold", "build", "zotero-mcp-plugin.xpi"),
+    path.join(".scaffold", "build", "zotero-mcp-neo.xpi"),
   ];
 
   requiredFiles.forEach((file) => {

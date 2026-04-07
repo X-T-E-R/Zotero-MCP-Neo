@@ -18,7 +18,8 @@ yarn-error.log*
 dist/
 build/
 *.tsbuildinfo
-.github/workflows
+.scaffold/
+
 # Temporary files
 *.tmp
 *.temp
@@ -43,6 +44,5 @@ logs/
 # Claude Code
 .claude/
 
-# Zotero plugin specific
-zotero-mcp-plugin/addon/
-zotero-mcp-plugin/build/
+# Development artifacts
+zotero-mcp-local-trial/

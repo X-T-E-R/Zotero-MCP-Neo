@@ -1,5 +1,5 @@
 /**
- * MCP Settings Service for Zotero MCP Plugin
+ * MCP Settings Service for Zotero MCP Neo
  * Manages user preferences for AI client compatibility and content processing
  */
 
@@ -7,7 +7,7 @@ declare let Zotero: any;
 declare let ztoolkit: ZToolkit;
 
 export class MCPSettingsService {
-  private static readonly PREF_PREFIX = 'extensions.zotero.zotero-mcp-plugin.';
+  private static readonly PREF_PREFIX = 'extensions.zotero.zotero-mcp-neo.';
   
   // Unified content processing modes - single, intuitive system
   private static readonly UNIFIED_MODES = {
@@ -81,6 +81,24 @@ export class MCPSettingsService {
     'custom.maxAnnotationsPerRequest': 50,
     'custom.includeWebpage': true,
     'custom.enableCompression': true,
+    // File access
+    'mcp.allowFileAccess': false,
+    'mcp.exposeFilePath': false,
+    // Modern MCP runtime controls
+    'mcp.timeoutMs': 10000,
+    'mcp.contentPageSize': 4000,
+    'mcp.notePreviewSize': 500,
+    'mcp.defaultLimit': 20,
+    // Write access level: readonly | create | full | custom
+    'dangerous.writeLevel': 'readonly',
+    // Custom mode sub-keys (only used when writeLevel is 'custom')
+    'dangerous.allowDelete': false,
+    'dangerous.allowCollectionEdit': false,
+    'dangerous.allowMoveItems': false,
+    'dangerous.allowCreateItem': false,
+    'dangerous.allowCreateNote': false,
+    'dangerous.allowedCollectionKeys': '',
+    'dangerous.allowedLibraryIDs': '',
     // Text formatting options
     'text.preserveFormatting': true,
     'text.preserveHeadings': true,
@@ -170,6 +188,18 @@ export class MCPSettingsService {
       ui: {
         includeMetadata: this.get('ui.includeMetadata')
       },
+      mcp: {
+        timeoutMs: this.get('mcp.timeoutMs'),
+        contentPageSize: this.get('mcp.contentPageSize'),
+        notePreviewSize: this.get('mcp.notePreviewSize'),
+        defaultLimit: this.get('mcp.defaultLimit')
+      },
+      dangerous: {
+        writeLevel: this.get('dangerous.writeLevel'),
+        enabled: this.get('dangerous.enabled'),
+        allowedCollectionKeys: this.get('dangerous.allowedCollectionKeys'),
+        allowedLibraryIDs: this.get('dangerous.allowedLibraryIDs')
+      },
       // Current effective values
       effective: effectiveSettings
     };
@@ -201,6 +231,12 @@ export class MCPSettingsService {
       if (newSettings.ui) {
         Object.entries(newSettings.ui).forEach(([key, value]) => {
           this.set(`ui.${key}`, value);
+        });
+      }
+
+      if (newSettings.dangerous) {
+        Object.entries(newSettings.dangerous).forEach(([key, value]) => {
+          this.set(`dangerous.${key}`, value);
         });
       }
 
@@ -395,6 +431,12 @@ export class MCPSettingsService {
         }
         break;
 
+      case 'dangerous.writeLevel':
+        if (!['readonly', 'create', 'full', 'custom'].includes(value)) {
+          return { valid: false, error: 'writeLevel must be one of: readonly, create, full, custom' };
+        }
+        break;
+
       case 'custom.maxContentLength':
         if (typeof value !== 'number' || value < 100 || value > 50000) {
           return { valid: false, error: 'maxContentLength must be a number between 100 and 50000' };
@@ -437,11 +479,47 @@ export class MCPSettingsService {
         }
         break;
 
+      case 'mcp.timeoutMs':
+        if (typeof value !== 'number' || value < 1000 || value > 120000) {
+          return { valid: false, error: 'timeoutMs must be a number between 1000 and 120000' };
+        }
+        break;
+
+      case 'mcp.contentPageSize':
+        if (typeof value !== 'number' || value < 500 || value > 20000) {
+          return { valid: false, error: 'contentPageSize must be a number between 500 and 20000' };
+        }
+        break;
+
+      case 'mcp.notePreviewSize':
+        if (typeof value !== 'number' || value < 100 || value > 5000) {
+          return { valid: false, error: 'notePreviewSize must be a number between 100 and 5000' };
+        }
+        break;
+
+      case 'mcp.defaultLimit':
+        if (typeof value !== 'number' || value < 5 || value > 200) {
+          return { valid: false, error: 'defaultLimit must be a number between 5 and 200' };
+        }
+        break;
+
       case 'custom.includeWebpage':
       case 'custom.enableCompression':
       case 'ui.includeMetadata':
+      case 'dangerous.allowDelete':
+      case 'dangerous.allowCollectionEdit':
+      case 'dangerous.allowMoveItems':
+      case 'dangerous.allowCreateItem':
+      case 'dangerous.allowCreateNote':
         if (typeof value !== 'boolean') {
           return { valid: false, error: 'Value must be a boolean' };
+        }
+        break;
+
+      case 'dangerous.allowedCollectionKeys':
+      case 'dangerous.allowedLibraryIDs':
+        if (typeof value !== 'string') {
+          return { valid: false, error: 'Value must be a comma-separated string' };
         }
         break;
 

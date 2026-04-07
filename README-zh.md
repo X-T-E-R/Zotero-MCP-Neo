@@ -1,80 +1,79 @@
-# Zotero MCP - Model Context Protocol Integration for Zotero
+<p align="center">
+  <img src="assets/banner.png" alt="Zotero MCP Neo — Search, Read, Write — Safely" width="600" />
+</p>
 
-Zotero MCP 是一个开源项目，旨在通过模型上下文协议（Model Context Protocol, MCP）将强大的 AI 功能与领先的文献管理工具 Zotero 无缝集成，为 AI 助手（如 Claude）提供与您本地 Zotero 文献库交互的能力。
-_This README is also available in: [:gb: English](./README.md) | :cn: 简体中文._
-[![GitHub](https://img.shields.io/badge/GitHub-zotero--mcp-blue?logo=github)](https://github.com/cookjohn/zotero-mcp)
-[![zotero target version](https://img.shields.io/badge/Zotero-7-green?style=flat-square&logo=zotero&logoColor=CC2936)](https://www.zotero.org)
-[![Node.js](https://img.shields.io/badge/Node.js-18%2B-green)](https://nodejs.org)
-[![TypeScript](https://img.shields.io/badge/TypeScript-5.4-blue)](https://www.typescriptlang.org)
-[![Version](https://img.shields.io/badge/Version-1.4.1-brightgreen)]()
-[![EN doc](https://img.shields.io/badge/Document-English-blue.svg)](README.md)
-[![中文文档](https://img.shields.io/badge/文档-中文-blue.svg)](README-zh.md)
+<p align="center">
+  <b>Search, Read, Write — Safely.</b><br/>
+  用自然语言驱动你的文献工作流。
+</p>
 
----
-## 关注我们
- 
- | 公众号 | 加入群聊 |
-| :--- | :---: |
-| ![Reading PDF](./IMG/MP.jpg) | ![Contact us](./IMG/0314.jpg) |
-## 📚 项目概述
-
-Zotero MCP 服务器是一个基于 Model Context Protocol 的工具服务器，它为 Claude Desktop 等 AI 应用提供了与 Zotero 文献管理系统的无缝集成。通过此服务器，AI 助手可以：
-
-- 🔍 智能搜索您的 Zotero 文献库
-- 📖 获取文献的详细信息
-- 🏷️ 按标签、作者、年份等多维度筛选文献
-- 🔗 通过 DOI、ISBN 等标识符精确定位文献
-
-这使得 AI 助手能够帮助您进行文献综述、引用管理、研究辅助等学术工作。
-
-## 🚀 项目结构
-
-本项目采用了**统一架构**，将 MCP 服务器集成在插件内：
-
-- **`zotero-mcp-plugin/`**: 一个集成了 **MCP 服务器功能**的 Zotero 插件，使用 Streamable HTTP 协议直接与 AI 客户端通信
-- **`IMG/`**: 截图和说明文档图片
-- **`README.md`** / **`README-zh.md`**: 项目说明文档
-
-**统一架构：**
-```
-AI 客户端 ↔ Streamable HTTP ↔ Zotero 插件（集成 MCP 服务器）
-```
-
-这种设计消除了对单独 MCP 服务器进程的需求，提供了更加简化和高效的集成方式。
+<p align="center">
+  <a href="https://github.com/X-T-E-R/Zotero-MCP-Neo/releases"><img src="https://img.shields.io/github/v/release/X-T-E-R/Zotero-MCP-Neo?label=release" alt="Release" /></a>
+  <img src="https://img.shields.io/badge/Zotero-7-green" alt="Zotero 7" />
+  <img src="https://img.shields.io/badge/MCP-Streamable_HTTP-blue" alt="MCP" />
+  <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-yellow" alt="MIT License" /></a>
+  <a href="./README.md"><img src="https://img.shields.io/badge/docs-English-blue" alt="English" /></a>
+</p>
 
 ---
 
-## 🚀 快速上手指南
+一个 Zotero 7 插件，在 Zotero 内部嵌入 **Streamable HTTP MCP 服务器**，让 AI 助手通过 **6 个统一工具** 完整访问你的文献库（读写均支持）。
 
-本指南旨在帮助普通用户快速配置和使用 Zotero MCP，让您的 AI 助手能够与 Zotero 文献库无缝协作。
+> 基于优秀的 [cookjohn/zotero-mcp](https://github.com/cookjohn/zotero-mcp) 项目。插件架构、搜索引擎、PDF 处理、批注提取、语义搜索等核心模块均源于此。Neo 在此基础上**将 MCP API 合并为 6 个统一工具，并引入 dryRun 优先的写入安全模型**。详见 [设计思路](./docs/DESIGN.md)。
 
-### 1. 快速使用教程（面向普通用户）
+---
 
-**Zotero MCP 是什么？**
+## 截图展示
 
-简单来说，Zotero MCP 是一座桥梁，它连接了您的 AI 客户端（如 Cherry Studio, Gemini CLI, Claude Desktop 等）和本地的 Zotero 文献管理软件。通过它，AI 助手可以直接搜索、查询和引用您 Zotero 库中的文献，极大地提升学术研究和写作效率。
+| 6 个统一工具 | 文献库结构浏览 |
+|:---:|:---:|
+| ![6 Tools](assets/image-20260407204652920.png) | ![Library Structure](assets/image-20260407205457042.png) |
 
-**两步快速开始：**
+| 写操作（预演 → 执行 → 验证） | 论文检索 & 导入工作流 |
+|:---:|:---:|
+| ![Write Operations](assets/image-20260407205712682.png) | ![Paper Import](assets/image-20260407210312444.png) |
 
-1.  **安装插件**：
-    *   前往项目的 [Releases 页面](https://github.com/cookjohn/zotero-mcp/releases) 下载最新的 `zotero-mcp-plugin-x.x.x.xpi` 文件。
-    *   在 Zotero 中，通过 `工具 -> 附加组件` 安装该 `.xpi` 文件。
-    *   重启 Zotero。
+---
 
-2.  **配置插件**：
-    *   在 Zotero 的 `首选项 -> Zotero MCP Plugin` 标签页中：
-        - **启用服务器**：勾选此选项启动集成的 MCP 服务器
-        - **端口设置**：默认为 `23120`（可根据需要修改）
-        - **生成客户端配置**：点击此按钮获取适用于您 AI 客户端的配置代码
-    *   将生成的配置代码复制到您的 AI 客户端配置文件中
+## Neo 有什么不同？
 
-配置完成后，您就可以在 AI 助手中通过自然语言与您的 Zotero 文献库进行交互了。
+| | 原版 | Neo |
+|---|---|---|
+| 工具数量 | 20+ 个独立工具 | **6 个统一工具**（`find` / `list` / `read` / `write` / `status` / `task`） |
+| 输出控制 | `mode` 参数 | 显式 `sections` / `include` / `page` |
+| 响应 | 每次附带 AI 指令包装 | 纯数据返回 |
+| 写入安全 | 直接执行 | **dryRun 优先** + 分层权限 |
 
-**配置示例（Claude Desktop）：**
+其他所有功能——搜索引擎、PDF 提取、批注处理、语义搜索、客户端配置生成器——均继承自原项目。
+
+---
+
+## 快速上手
+
+### 1. 安装插件
+
+1. 前往 [Releases](https://github.com/X-T-E-R/Zotero-MCP-Neo/releases) 下载最新 `.xpi` 文件
+2. Zotero → `工具` → `附加组件` → 齿轮图标 → `从文件安装附加组件...`
+3. 重启 Zotero
+
+### 2. 启用服务器
+
+Zotero → `编辑` → `设置` → `Zotero MCP Neo`：
+- 勾选 **启用服务器**
+- 默认端口：`23120`
+
+### 3. 连接 AI
+
+需要**同时完成** MCP 连接（让工具可用）与 Agent Skill（让模型按安全流程使用工具）。建议按顺序做：
+
+#### 第 1 步：配置 MCP 连接
+
+将以下配置添加到你的 AI 客户端：
+
 ```json
 {
   "mcpServers": {
-    "zotero": {
+    "zotero-mcp-neo": {
       "transport": "streamable_http",
       "url": "http://127.0.0.1:23120/mcp"
     }
@@ -82,330 +81,165 @@ AI 客户端 ↔ Streamable HTTP ↔ Zotero 插件（集成 MCP 服务器）
 }
 ```
 
-**使用示例:**
+**各客户端的配置位置**
 
--   `"帮我查找一下我的 Zotero 库里所有关于"人工智能"的文献"`
--   `"获取去年由 Hinton 发表的关于 transformer 的期刊文章"`
--   `"查找 DOI 为 10.1038/nature14539 的文献"`
+| 客户端 | 配置位置 |
+|---|---|
+| **Cursor IDE** | `.cursor/mcp.json`（项目）或 `~/.cursor/mcp.json`（全局） |
+| **Claude Desktop** | `claude_desktop_config.json`（[位置说明](https://modelcontextprotocol.io/quickstart/user)） |
+| **Claude Code** | `claude mcp add --transport http zotero-mcp-neo http://127.0.0.1:23120/mcp` |
+| **Cherry Studio** | 设置 → MCP Servers → 从 JSON 导入 |
+| **Gemini CLI** | `~/.gemini/settings.json` |
+| **Chatbox** | 设置 → MCP 服务器配置 |
+| **Trae AI** | Ctrl+U → AI Management → MCP |
+| **Cline (VS Code)** | MCP Servers → Advanced Settings |
+| **Continue.dev** | `~/.continue/config.json` |
+| **Codex CLI** | `codex mcp add zotero-mcp-neo http://127.0.0.1:23120/mcp -t http` |
+| **Qwen Code** | `qwen mcp add zotero-mcp-neo http://127.0.0.1:23120/mcp -t http` |
 
----
+插件内置**配置生成器**——打开插件设置，选择客户端，点击「生成配置」。
 
-### 2. 连接 AI 客户端
+#### 第 2 步：安装 Agent Skill（推荐）
 
-**重要**：Zotero 插件现在包含了**集成的 MCP 服务器**，使用 Streamable HTTP 协议。无需安装单独的服务器。
+Agent Skill 会教你的 AI **如何安全地使用这些工具**（例如写操作先 dryRun）。请**自行**将技能文件放到 IDE 对应目录：
 
-#### Streamable HTTP 连接
+**复制技能文件**
 
-插件使用 Streamable HTTP 协议，支持与 AI 客户端的实时双向通信：
+将 [`docs/skills/SKILL.md`](./docs/skills/SKILL.md) 复制到 IDE 的 skill 目录（不存在则先创建）：
 
-1. 在 Zotero 插件设置中**启用服务器**
-2. 点击**生成客户端配置**按钮
-3. 将生成的配置**复制到您的 AI 客户端**
+```bash
+# Cursor
+mkdir -p ~/.cursor/skills/zotero-mcp-neo
+cp docs/skills/SKILL.md ~/.cursor/skills/zotero-mcp-neo/
 
-#### 支持的 AI 客户端
+# Claude Code
+mkdir -p ~/.claude/skills/zotero-mcp-neo
+cp docs/skills/SKILL.md ~/.claude/skills/zotero-mcp-neo/
 
-- **Claude Desktop**: Streamable HTTP MCP 支持
-- **Cherry Studio**: Streamable HTTP 支持
-- **Cursor IDE**: Streamable HTTP MCP 支持
-- **自定义实现**: Streamable HTTP 协议
+# Codex CLI
+mkdir -p ~/.codex/skills/zotero-mcp-neo
+cp docs/skills/SKILL.md ~/.codex/skills/zotero-mcp-neo/
+```
 
-### 验证与故障排查
+**或直接粘贴内容**
 
-配置完成后，如何确认一切正常工作？
-
-**1. 验证连接**
-
-*   **查看客户端状态**：大多数 AI 客户端（如 ChatBox, Cherry Studio）的 MCP 配置界面会显示服务器的连接状态。如果显示为 "Connected" 或绿色指示灯，说明连接已成功建立。
-*   **使用测试命令**：在 AI 助手的聊天框中，发送一个简单的测试命令，例如：
-    `"使用 zotero 工具查找任何文献，返回一条即可"`
-    如果 AI 能够调用 `zotero.search_library` 并返回结果，说明整个链路已通。
-
-**2. 故障排查指南**
-
-如果连接失败或工具不工作，请按以下步骤排查：
-
-| 步骤 | 检查项 | 解决方案 |
-| :--- | :--- | :--- |
-| **1** | **Zotero 插件服务** | 确保 Zotero 正在运行，并且在 `首选项 -> Zotero MCP Plugin` 中，"Enable Server" 已被勾选。 |
-| **2** | **路径配置** | 确认 AI 客户端中的 `command` 设置为 `node`，并且作为参数的 `index.js` **绝对路径**完全正确。路径错误是导致失败的最常见原因。 |
-| **3** | **端口冲突** | 如果 Zotero 插件端口 `23119` 被占用，请在插件设置中更换端口，并在 `zotero-mcp-server` 目录下创建 `.env` 文件，内容为 `ZOTERO_API_PORT=新端口号`。 |
-| **4** | **查看日志** | 大多数客户端都提供 MCP 服务器的日志输出功能。在 MCP 配置界面寻找 "Show Logs" 或类似的按钮。日志是定位问题的最有效工具，通常会明确指出是路径错误、命令失败还是其他问题。 |
-| **5** | **防火墙/安全软件** | 确认您的防火墙或安全软件没有阻止 `node.exe` (Windows) 或 `node` (macOS/Linux) 的网络通信。 |
-| **6** | **环境依赖** | 确保您的系统中已安装 Node.js (版本 18+)。您可以在终端中运行 `node -v` 来检查版本。 |
-
-**3. 常见错误信息**
-
-*   **`command not found` 或 `spawn ENOENT`**: 通常表示 `node` 命令不存在或路径错误。请检查 Node.js 是否已正确安装并加入了系统环境变量，或者检查客户端配置中的命令是否正确。
-*   **`Error: connect ECONNREFUSED 127.0.0.1:23119`**: 表示 MCP 服务器无法连接到 Zotero 插件。请执行上述排查指南的第 1 步和第 3 步。
-*   **JSON 格式错误**: 在手动编辑配置文件时，请确保您的 JSON 语法正确，没有遗漏逗号或括号。
-
-如果以上步骤均无法解决问题，请前往 [GitHub Issues](https://github.com/cookjohn/zotero-mcp/issues) 页面，并附上您的操作系统、客户端版本和相关的日志信息，以便我们更好地帮助您。
+打开 [`docs/skills/SKILL.md`](./docs/skills/SKILL.md)，复制全文，粘贴到 AI 代理的系统提示或规则文件中。
 
 ---
 
-## 🧩 插件功能特性
+## 6 个统一工具
 
-`zotero-mcp-plugin` 是一个集成了 MCP 服务器功能的 Zotero 插件，直接与 AI 客户端通信。
+| 工具 | 用途 | 示例 |
+|---|---|---|
+| `zotero_status` | 检查连接、权限、运行时配置 | `{}` |
+| `zotero_list` | 浏览集合、条目、批注 | `{scope: "collection:ABC123"}` |
+| `zotero_find` | 按关键词搜索，支持类型/范围/过滤器 | `{query: "attention", type: "fulltext"}` |
+| `zotero_read` | 深度读取单个实体，内容分页 | `{key: "XYZ789", sections: ["content"], page: 1}` |
+| `zotero_write` | 创建/更新/整理/删除（默认 dryRun） | `{action: "create_item", params: {...}, dryRun: true}` |
+| `zotero_task` | [实验性] 异步 AI 任务 | 预留未来使用 |
 
-### 主要功能
+### 设计亮点
 
--   **集成 MCP 服务器**: 内置 MCP 服务器，使用 Streamable HTTP 协议
--   **Streamable HTTP 协议**: 支持与 AI 客户端的实时双向通信
--   **高级搜索引擎**: 支持全文搜索，按标题、作者、年份、标签、文献类型等筛选
--   **文献集管理**: 浏览、搜索和检索指定文献集中的条目
--   **标签搜索系统**: 强大的标签查询功能（`any`、`all`、`none` 模式）及匹配选项
--   **PDF 处理**: 从 PDF 附件中提取全文，支持按页访问
--   **标注检索**: 提取 PDF 中的高亮、注释和笔记
--   **客户端配置生成器**: 自动为各种 AI 客户端生成配置
--   **安全性**: 仅本地操作，确保数据完全隐私
--   **用户友好**: 通过 Zotero 首选项界面轻松配置
+- **citekey**：自动包含 Better BibTeX 引用键
+- **分页**：PDF 文本按页返回（默认每页 4000 字符）
+- **超时保护**：10 秒超时 + 部分结果回退
+- **dryRun**：所有写操作默认预览模式
+- **统一响应**：`{ok: true, ...}` 或 `{ok: false, code: "...", error: "..."}`
 
----
-
-## 效果展示
-
-这里是一些展示 Zotero MCP 功能的截图：
-
-| 功能 | 截图 |
-| :--- | :---: |
-| **功能说明** | ![功能说明](./IMG/功能说明.png) |
-| **文献检索** | ![文献检索](./IMG/文献检索.png) |
-| **元数据查看** | ![元数据查看](./IMG/元数据查看.png) |
-| **全文读取 1** | ![全文读取 1](./IMG/全文读取1.png) |
-| **全文读取 2** | ![全文读取 2](./IMG/全文读取2.png) |
-| **附件检索 (Gemini CLI)** | ![附件检索](./IMG/geminicli-附件检索.png) |
-| **PDF 读取 (Gemini CLI)** | ![PDF 读取](./IMG/geminicli-pdf读取.png) |
+> 完整 API 参考和写操作详情 → 见 [`docs/skills/SKILL.md`](./docs/skills/SKILL.md)
 
 ---
 
-## 👨‍💻 开发者安装指南
+## 使用示例
+
+```
+"帮我搜索关于 transformer 的文献"           → zotero_find
+"列出我的所有集合"                           → zotero_list
+"读取这篇论文的全文，第 2 页"                → zotero_read
+"把这几篇文献加入'综述'集合，先预览"         → zotero_write (dryRun)
+"确认执行"                                   → zotero_write (dryRun=false)
+```
+
+---
+
+## 功能特性
+
+- **智能搜索** — 标题、作者、年份、标签、全文、语义搜索，支持相关性评分
+- **内容提取** — PDF 全文、笔记、摘要、网页快照，分页输出
+- **批注分析** — 按颜色、标签、关键词搜索 PDF 标注
+- **集合管理** — 浏览和搜索集合层级
+- **语义搜索** — 支持 OpenAI、Ollama、Gemini、阿里云百炼、智谱 AI、硅基流动、Voyage AI 等
+- **安全写操作** — dryRun 预览 + 分层权限
+- **Agent Skills** — 可导出的 SKILL.md，支持 Cursor、Claude Code、Codex
+
+---
+
+## 插件设置
+
+- **服务器**：启用/禁用、端口、远程访问、PDF 下载、文件路径
+- **写入权限**：分层控制（只读 / 可创建 / 完全写入 / 自定义）、集合限制
+- **响应调优**：默认条数、分页大小、笔记预览、工具超时
+- **语义搜索**：服务商预设、模型、维度、速率限制、费用追踪、自动索引
+- **Agent Skills**：导出/安装 SKILL.md 到 IDE
+- **客户端配置**：内置 12+ AI 客户端配置生成器
+
+---
+
+## 开发指南
 
 ### 前置要求
 
-- **Zotero** 7.0 或更高版本
-- **Node.js** 18.0 或更高版本（仅用于开发）
-- **npm** 或 **yarn** 包管理器（仅用于开发）
-- **Git**（仅用于开发）
+- **Zotero** 7.0+ · **Node.js** 18+ · **npm** · **Git**
 
-### 步骤 1: 安装和配置 Zotero 插件
+### 构建
 
-1. 前往项目的 [Releases 页面](https://github.com/cookjohn/zotero-mcp/releases) 下载最新的 `zotero-mcp-plugin-x.x.x.xpi` 文件
-2. 在 Zotero 中，通过 `工具 -> 附加组件` 安装该 `.xpi` 文件
-3. 在 Zotero 的 `首选项 -> Zotero MCP Plugin` 标签页中，配置服务器设置：
-   - **启用服务器**：启动集成的 MCP 服务器
-   - **端口设置**：默认为 `23120`
-   - **生成客户端配置**：点击按钮获取适用于您 AI 客户端的配置
-
-### 步骤 2: 开发环境设置（可选）
-
-如果您想要修改或开发插件，可以按照以下步骤设置开发环境：
-
-1. 克隆本仓库到本地：
-   ```bash
-   git clone https://github.com/cookjohn/zotero-mcp.git
-   cd zotero-mcp
-   ```
-
-2. 设置插件开发环境：
-   ```bash
-   cd zotero-mcp-plugin
-   npm install
-   npm run build
-   ```
-
-3. 在 Zotero 中加载插件：
-   ```bash
-   # 开发模式（自动重载）
-   npm run start
-   
-   # 或手动安装构建后的 .xpi 文件
-   npm run build
-   ```
-
-### 步骤 3: 连接 AI 客户端
-
-插件包含了集成的 MCP 服务器，使用 Streamable HTTP 协议：
-
-**Streamable HTTP 连接示例（Claude Desktop）：**
-
-1. 找到 Claude Desktop 配置文件：
-   - **Windows**: `%APPDATA%\Claude\claude_desktop_config.json`
-   - **macOS**: `~/Library/Application Support/Claude/claude_desktop_config.json`
-   - **Linux**: `~/.config/Claude/claude_desktop_config.json`
-
-2. 编辑配置文件：
-   ```json
-   {
-     "mcpServers": {
-       "zotero": {
-         "transport": "streamable_http",
-         "url": "http://127.0.0.1:23120/mcp"
-       }
-     }
-   }
-   ```
-
-3. 重启 Claude Desktop 应用
-
-### 步骤 4: 开始使用
-
-配置完成后，您就可以在 AI 助手中通过自然语言与您的 Zotero 文献库进行交互了。
-
-**示例:**
-
--   `"帮我查找一下我的 Zotero 库里所有关于“人工智能”的文献"`
--   `"获取去年由 Hinton 发表的关于 transformer 的期刊文章"`
--   `"查找 DOI 为 10.1038/nature14539 的文献"`
-
----
-
-## 👨‍💻 开发者文档
-
-### 技术架构
-
-```
-┌─────────────┐  Streamable HTTP  ┌──────────────────────────────┐
-│ AI 客户端    │ <--------------> │ Zotero 插件（集成 MCP 服务器） │
-│ (Claude, etc) │                   │ + 内置API + 数据访问        │
-└─────────────┘                   └──────────────────────────────┘
+```bash
+git clone https://github.com/X-T-E-R/Zotero-MCP-Neo.git
+cd Zotero-MCP-Neo/zotero-mcp-plugin
+npm install
+npm run build       # → .scaffold/build/
+npm run start       # 开发模式，热重载
 ```
 
-1. **AI 客户端** 通过 Streamable HTTP 协议直接与插件通信
-2. **Zotero 插件** 内置 MCP 服务器，处理 MCP 请求并调用 Zotero API
-3. **数据处理** 在插件内部完成，无需额外进程
-4. **响应返回** 直接发送给 AI 客户端
+### 架构
 
-### 插件开发
+```
+AI 客户端 ↔ Streamable HTTP ↔ Zotero 插件（集成 MCP 服务器）
+                                    │
+                      ┌─────────────┼─────────────┐
+                      │             │             │
+                 src/mcp/      src/modules/   addon/
+                 (V2 工具层)   (核心服务)     (界面与国际化)
+```
 
-1. 进入插件目录并安装依赖：
-   ```bash
-   cd zotero-mcp-plugin
-   npm install
-   ```
-   
-2. 启动开发模式：
-   ```bash
-   npm start
-   ```
-   这将启动 Zotero 并自动加载插件。代码更改时会自动重载。
+> 完整架构图和设计思路见 [docs/DESIGN.md](./docs/DESIGN.md)。
 
-3. 构建插件 `.xpi` 文件：
-   ```bash
-   npm run build
-   ```
+### 贡献代码
 
-### MCP 服务器开发
-
-MCP 服务器已集成在插件内，位于 `src/modules/streamableMCPServer.ts`。主要功能：
-
-- Streamable HTTP 连接管理
-- MCP 协议处理
-- 工具调用路由
-- 错误处理和日志记录
+Fork → 特性分支 → 提交 → 推送 → Pull Request
 
 ---
 
-## 🔧 API 参考
+## 故障排除
 
-`zotero-mcp-server` 提供了以下工具供 AI 助手调用：
-
-### `search_library`
-
-搜索 Zotero 文献库。
-
-| 参数 | 类型 | 必需 | 描述 |
-|---|---|---|---|
-| `q` | string | 否 | 通用搜索关键词（标题、作者、年份） |
-| `title` | string | 否 | 标题关键词 |
-| `creator` | string | 否 | 作者姓名 |
-| `year` | string | 否 | 年份或年份范围（如 "2020" 或 "2020-2024"） |
-| `tag` | string | 否 | 标签，多个用逗号分隔 |
-| `itemType` | string | 否 | 文献类型（如 "journalArticle", "book"） |
-| `collectionKey` | string | 否 | 文献集 Key |
-| `hasAttachment` | boolean | 否 | 是否有附件 |
-| `hasNote` | boolean | 否 | 是否有笔记 |
-| `limit` | number | 否 | 返回结果数量（最大 500，默认 100） |
-| `offset` | number | 否 | 分页偏移量 |
-| `sort` | string | 否 | 排序方式：relevance, title, creator, date, dateAdded, dateModified |
-| `direction` | string | 否 | 排序方向：asc, desc |
-| `fields` | string | 否 | 自定义返回字段，逗号分隔 |
-
-### `get_item_details`
-
-获取单个文献的完整信息。
-
-| 参数 | 类型 | 必需 | 描述 |
-|---|---|---|---|
-| `itemKey` | string | 是 | 文献的唯一 Key |
-
-### `find_item_by_identifier`
-
-通过 DOI 或 ISBN 查找文献。
-
-| 参数 | 类型 | 必需 | 描述 |
-|---|---|---|---|
-| `doi` | string | 否* | 文献的 DOI |
-| `isbn` | string | 否* | 书籍的 ISBN |
-
-*至少需要提供 `doi` 或 `isbn` 中的一个。
+| 问题 | 解决方案 |
+|---|---|
+| 服务器无法启动 | 检查端口 23120 是否被占用 |
+| AI 客户端无法连接 | 确保 Zotero 正在运行且服务器已启用 |
+| 工具未出现 | 添加配置后重启 AI 客户端 |
+| 超时错误 | 在"响应调优"中增加超时时间 |
+| 语义搜索不工作 | 先配置 Embedding API 并构建索引 |
+| 写操作被拒绝 | 在插件设置中调整写入权限 |
 
 ---
 
-## 🐛 常见问题 (FAQ)
+## 许可证
 
-#### 1. 连接被拒绝错误
+[MIT License](./LICENSE)
 
-**问题**: `Error: connect ECONNREFUSED 127.0.0.1:PORT`
-**解决方案**:
-- 确保 Zotero 正在运行
-- 检查 Zotero 插件是否已启用
-- 在插件设置中检查服务器是否已启用
-- 确认端口号（默认 23120）与 AI 客户端配置一致
+## 致谢
 
-#### 2. Streamable HTTP 连接失败
-
-**问题**: `Streamable HTTP connection failed`
-**解决方案**:
-- 确保在插件设置中启用了服务器
-- 检查防火墙设置，允许 Zotero 进行网络通信
-- 确认 URL 格式正确：`http://127.0.0.1:23120/mcp`
-
-#### 3. Claude Desktop 无法识别工具
-
-**问题**: Claude 不显示 Zotero 相关工具
-**解决方案**:
-- 检查 `claude_desktop_config.json` 中的配置是否正确
-- 确保使用了 `"transport": "streamable_http"` 配置
-- 确保 JSON 格式正确
-- 重启 Claude Desktop 应用
-
-#### 4. 插件服务器无法启动
-
-**问题**: 插件设置显示服务器启动失败
-**解决方案**:
-- 检查端口是否被占用，尝试更换端口
-- 重启 Zotero 应用
-- 查看 Zotero 错误控制台（`工具 -> 开发者 -> 错误控制台`）
-
----
-
-## 🤝 贡献指南
-
-欢迎贡献代码、报告问题或提出建议！
-
-1.  Fork 本仓库。
-2.  创建您的功能分支 (`git checkout -b feature/AmazingFeature`)。
-3.  提交您的更改 (`git commit -m 'Add some AmazingFeature'`)。
-4.  推送到分支 (`git push origin feature/AmazingFeature`)。
-5.  开启一个 Pull Request。
-
-## 📄 许可证
-
-本项目采用 [MIT License](./LICENSE) 授权。
-
-## 🙏 致谢
-
-- [Zotero](https://www.zotero.org/) - 优秀的开源文献管理工具。
-- [Model Context Protocol](https://modelcontextprotocol.org/) - 实现 AI 工具集成的协议。
-- [![Using Zotero Plugin Template](https://img.shields.io/badge/Using-Zotero%20Plugin%20Template-blue?style=flat-square&logo=github)](https://github.com/windingwind/zotero-plugin-template)
-
+- **[cookjohn/zotero-mcp](https://github.com/cookjohn/zotero-mcp)** — 本项目基于此优秀项目。插件架构、搜索引擎、PDF 处理、批注提取、语义搜索等核心模块均源于此。
+- **[Zotero](https://www.zotero.org/)** — 开源文献管理工具。
+- **[Model Context Protocol](https://modelcontextprotocol.io/)** — AI 工具集成协议。
+- **[zotero-plugin-template](https://github.com/windingwind/zotero-plugin-template)** — 插件构建脚手架。
