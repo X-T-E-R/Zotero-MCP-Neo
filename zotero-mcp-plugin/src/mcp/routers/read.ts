@@ -58,10 +58,14 @@ async function readItem(
   page: number,
   format: string,
 ): Promise<MCPUnifiedResponse> {
+  const isNote = Boolean(item.isNote?.());
+  const isAnnotation = Boolean(item.isAnnotation?.());
+  const isRegular = !isNote && !isAnnotation;
+
   const response: any = {
     ok: true,
     key: item.key,
-    entityType: item.isNote?.() ? "note" : item.isAnnotation?.() ? "annotation" : "item",
+    entityType: isNote ? "note" : isAnnotation ? "annotation" : "item",
   };
 
   const sectionResults: Array<Promise<void>> = [];
@@ -69,6 +73,28 @@ async function readItem(
   if (sections.includes("metadata")) {
     sectionResults.push(
       (async () => {
+        if (isNote) {
+          response.metadata = {
+            key: item.key,
+            itemType: "note",
+            title: item.getNoteTitle?.() || "Untitled Note",
+            dateModified: item.dateModified,
+            parentKey: item.parentKey || null,
+          };
+          return;
+        }
+        if (isAnnotation) {
+          response.metadata = {
+            key: item.key,
+            itemType: "annotation",
+            annotationType: item.annotationType || "unknown",
+            annotationText: item.annotationText || "",
+            annotationComment: item.annotationComment || "",
+            dateModified: item.dateModified,
+            parentKey: item.parentKey || null,
+          };
+          return;
+        }
         const metadata = await formatItem(item, [
           "title",
           "creators",
@@ -114,7 +140,15 @@ async function readItem(
   if (sections.includes("abstract")) {
     sectionResults.push(
       (async () => {
-        response.abstract = String(item.getField("abstractNote") || "");
+        if (!isRegular) {
+          response.abstract = "";
+          return;
+        }
+        try {
+          response.abstract = String(item.getField("abstractNote") || "");
+        } catch {
+          response.abstract = "";
+        }
       })(),
     );
   }
@@ -122,6 +156,26 @@ async function readItem(
   if (sections.includes("content")) {
     sectionResults.push(
       (async () => {
+        if (isNote) {
+          const rawHtml = String(item.getNote?.() || "");
+          let processedText: string;
+          if (format === "html") {
+            processedText = rawHtml;
+          } else if (format === "markdown") {
+            processedText = TextFormatter.htmlToText(rawHtml, { convertToMarkdown: true, preserveParagraphs: true, preserveHeadings: true, preserveLists: true });
+          } else {
+            processedText = TextFormatter.htmlToText(rawHtml, { preserveParagraphs: true });
+          }
+          const contentPage = paginateContent(processedText, page, 4000);
+          response.content = { ...contentPage, source: "note" };
+          return;
+        }
+        if (isAnnotation) {
+          const text = item.annotationText || item.annotationComment || "";
+          const contentPage = paginateContent(text, page, 4000);
+          response.content = { ...contentPage, source: "annotation" };
+          return;
+        }
         const service = new FulltextService();
         const timed = await withTimeout(async () => service.getItemFulltext(item.key), 10_000);
         if (!timed.ok) {
@@ -138,6 +192,10 @@ async function readItem(
   if (sections.includes("annotations")) {
     sectionResults.push(
       (async () => {
+        if (!isRegular) {
+          response.annotations = [];
+          return;
+        }
         const extractor = new SmartAnnotationExtractor();
         const result = await extractor.getAnnotations({
           itemKey: item.key,
@@ -156,6 +214,10 @@ async function readItem(
   if (sections.includes("notes")) {
     sectionResults.push(
       (async () => {
+        if (!isRegular) {
+          response.notes = [];
+          return;
+        }
         const noteIds = item.getNotes?.(false) || [];
         const notes = (noteIds as number[])
           .map((id) => Zotero.Items.get(id))

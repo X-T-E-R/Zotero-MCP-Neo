@@ -71,6 +71,9 @@ export class UnifiedContentExtractor {
       
       ztoolkit.log(`[UnifiedContentExtractor] Using output mode: ${effectiveMode}`);
 
+      const isNote = Boolean(item.isNote?.());
+      const isAnnotation = Boolean(item.isAnnotation?.());
+
       // Default include all content types, but apply mode-based filtering
       const options = {
         pdf: true,
@@ -98,6 +101,27 @@ export class UnifiedContentExtractor {
           }
         }
       };
+
+      if (isNote) {
+        const noteText = item.getNote?.() || "";
+        const plainText = noteText.replace(/<[^>]*>/g, '').trim();
+        if (plainText) {
+          result.content.notes = [{ noteKey: item.key, title: item.getNoteTitle?.() || "Untitled Note", content: plainText, length: plainText.length, type: "note" }];
+          result.metadata.sources.push('note');
+          result.metadata.totalLength += plainText.length;
+        }
+        return result;
+      }
+
+      if (isAnnotation) {
+        const text = item.annotationText || item.annotationComment || "";
+        if (text) {
+          result.content.notes = [{ noteKey: item.key, title: "Annotation", content: text, length: text.length, type: "annotation" }];
+          result.metadata.sources.push('annotation');
+          result.metadata.totalLength += text.length;
+        }
+        return result;
+      }
 
       // Extract abstract
       if (options.abstract) {
@@ -328,6 +352,8 @@ export class UnifiedContentExtractor {
    */
   private async extractWebpageContent(item: any): Promise<any> {
     try {
+      if (item.isNote?.() || item.isAnnotation?.()) return null;
+
       const url = item.getField('url');
       if (!url) {
         return null;

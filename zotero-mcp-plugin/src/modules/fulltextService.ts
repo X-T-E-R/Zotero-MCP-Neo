@@ -26,11 +26,11 @@ export class FulltextService {
         itemKey,
         title: item.getDisplayTitle(),
         itemType: item.itemType,
-        abstract: this.getItemAbstract(item),
+        abstract: null as string | null,
         fulltext: {
           attachments: [] as any[],
           notes: [] as any[],
-          webpage: null,
+          webpage: null as any,
           total_length: 0
         },
         metadata: {
@@ -38,6 +38,34 @@ export class FulltextService {
           sources: [] as string[]
         }
       };
+
+      if (item.isNote?.()) {
+        const noteContent = this.getNoteContent(item);
+        if (noteContent) {
+          result.fulltext.notes.push(noteContent);
+          result.fulltext.total_length += noteContent.content.length;
+          (result.metadata.sources as string[]).push('note');
+        }
+        return result;
+      }
+
+      if (item.isAnnotation?.()) {
+        const text = item.annotationText || item.annotationComment || "";
+        if (text) {
+          result.fulltext.notes.push({
+            noteKey: item.key,
+            title: "Annotation",
+            content: text,
+            length: text.length,
+            type: "annotation",
+          });
+          result.fulltext.total_length += text.length;
+          (result.metadata.sources as string[]).push('annotation');
+        }
+        return result;
+      }
+
+      result.abstract = this.getItemAbstract(item);
 
       // Get fulltext from attachments
       const attachments = item.getAttachments();
@@ -230,6 +258,8 @@ export class FulltextService {
    */
   async getWebpageContent(item: any): Promise<any> {
     try {
+      if (item.isNote?.() || item.isAnnotation?.()) return null;
+
       const url = item.getField('url');
       if (!url) {
         return null;

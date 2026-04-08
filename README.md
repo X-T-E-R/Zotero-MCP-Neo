@@ -28,13 +28,15 @@ A **Zotero 7+** plugin (tested on **Zotero 7, 8, and 9**) that embeds a **Stream
 
 ## Screenshots
 
-| 6 Unified Tools | Library Structure Browsing |
-|:---:|:---:|
-| ![6 Tools](assets/image-20260407204652920.png) | ![Library Structure](assets/image-20260407205457042.png) |
-
-| Write Operations (dryRun → Execute → Verify) | Paper Search & Import Workflow |
-|:---:|:---:|
-| ![Write Operations](assets/image-20260407205712682.png) | ![Paper Import](assets/image-20260407210312444.png) |
+| | |
+|:---|:---|
+| **6 unified tools** | ![6 unified tools](assets/image-20260407204652920.png) |
+| **Library structure browsing** | ![Library structure browsing](assets/image-20260407205457042.png) |
+| **Write operations ** | ![Write operations](assets/image-20260407205712682.png) |
+| **Paper import workflow** | ![Paper search and import](assets/image-20260407210312444.png) |
+| **Settings** | ![Settings](assets/image-20260408124249270.png) |
+| **Skim library** | ![Skim library](assets/image-20260408124806672.png) |
+| **Close reading** | ![Close reading](assets/image-20260408125254812.png) |
 
 ---
 

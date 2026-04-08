@@ -1,7 +1,7 @@
 {
   "name": "zotero-mcp-neo",
   "type": "module",
-  "version": "2.0.1",
+  "version": "2.0.2",
   "description": "Zotero MCP Neo — A redesigned MCP server for Zotero with 6 unified tools",
   "config": {
     "addonName": "Zotero MCP Neo",

@@ -204,6 +204,10 @@ export class AnnotationService {
         throw new Error(`Item with key ${itemKey} not found`);
       }
 
+      if (item.isNote?.() || item.isAnnotation?.()) {
+        return [];
+      }
+
       const annotations: AnnotationContent[] = [];
 
       // 获取附件

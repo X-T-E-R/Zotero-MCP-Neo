@@ -21,7 +21,7 @@ export class PDFService {
       Zotero.Libraries.userLibraryID,
       itemKey,
     );
-    if (!item) {
+    if (!item || item.isNote?.() || item.isAnnotation?.()) {
       return null;
     }
 
