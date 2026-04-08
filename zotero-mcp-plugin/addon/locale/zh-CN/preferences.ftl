@@ -1,5 +1,12 @@
 pref-help = { $name } Build { $version } { $time }
 
+pref-ui-locale-title = 界面语言
+pref-ui-locale-label = 插件设置页语言：
+pref-ui-locale-auto = 自动（跟随 Zotero）
+pref-ui-locale-en = English
+pref-ui-locale-zh = 简体中文
+pref-ui-locale-hint = 当 Zotero 自动识别的界面语言不准确时，可在此覆盖。更改后立即应用到本插件设置页。
+
 pref-server-title = MCP 服务器
 pref-server-enable =
     .label = 启用服务器

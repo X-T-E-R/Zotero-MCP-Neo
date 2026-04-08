@@ -1,5 +1,12 @@
 pref-help = { $name } Build { $version } { $time }
 
+pref-ui-locale-title = Display language
+pref-ui-locale-label = Plugin UI language:
+pref-ui-locale-auto = Auto (follow Zotero)
+pref-ui-locale-en = English
+pref-ui-locale-zh = Simplified Chinese
+pref-ui-locale-hint = Use this when Zotero’s automatic locale is wrong for this plugin. The settings page updates immediately.
+
 pref-server-title = MCP Server
 pref-server-enable =
     .label = Enable Server

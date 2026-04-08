@@ -7,8 +7,13 @@ export async function handleZoteroStatus(): Promise<MCPUnifiedResponse> {
   try {
     const settings = MCPSettingsService.getAllSettings();
     const libID = Zotero.Libraries.userLibraryID;
-    const items = safeCount(() => Zotero.Items.getAll(libID, false, false) || []);
-    const collections = safeCount(() => Zotero.Collections.getByLibrary(libID, false) || []);
+    // Zotero 7+ may return Promises from getAll/getByLibrary; await both shapes.
+    const items = await safeCountAsync(() =>
+      Zotero.Items.getAll(libID, false, false),
+    );
+    const collections = await safeCountAsync(() =>
+      Zotero.Collections.getByLibrary(libID, false),
+    );
 
     return {
       ok: true,
@@ -40,8 +45,8 @@ export async function handleZoteroStatus(): Promise<MCPUnifiedResponse> {
           citekey: true,
         },
         write: {
-          level: String(settings?.dangerous?.writeLevel || "readonly"),
-          enabled: String(settings?.dangerous?.writeLevel || "readonly") !== "readonly",
+          level: String(settings?.dangerous?.writeLevel || "create"),
+          enabled: String(settings?.dangerous?.writeLevel || "create") !== "readonly",
         },
         task: {
           available: false,
@@ -65,9 +70,13 @@ export async function handleZoteroStatus(): Promise<MCPUnifiedResponse> {
   }
 }
 
-function safeCount(fn: () => unknown[]): number {
+async function safeCountAsync(fn: () => unknown): Promise<number> {
   try {
-    const value = fn();
+    const raw = fn();
+    const value =
+      raw != null && typeof (raw as Promise<unknown>).then === "function"
+        ? await (raw as Promise<unknown>)
+        : raw;
     return Array.isArray(value) ? value.length : 0;
   } catch {
     return 0;

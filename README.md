@@ -8,16 +8,19 @@
 </p>
 
 <p align="center">
+  <a href="./README-zh.md"><b>中文文档（简体）</b></a>
+</p>
+
+<p align="center">
   <a href="https://github.com/X-T-E-R/Zotero-MCP-Neo/releases"><img src="https://img.shields.io/github/v/release/X-T-E-R/Zotero-MCP-Neo?label=release" alt="Release" /></a>
-  <img src="https://img.shields.io/badge/Zotero-7-green" alt="Zotero 7" />
+  <img src="https://img.shields.io/badge/Zotero-7%2F8%2F9-green" alt="Zotero 7 8 9" />
   <img src="https://img.shields.io/badge/MCP-Streamable_HTTP-blue" alt="MCP" />
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-yellow" alt="MIT License" /></a>
-  <a href="./README-zh.md"><img src="https://img.shields.io/badge/文档-中文-red" alt="中文" /></a>
 </p>
 
 ---
 
-A Zotero 7 plugin that embeds a **Streamable HTTP MCP server** directly inside Zotero, giving AI assistants full read/write access to your reference library through **6 unified tools**.
+A **Zotero 7+** plugin (tested on **Zotero 7, 8, and 9**) that embeds a **Streamable HTTP MCP server** directly inside Zotero, giving AI assistants full read/write access to your reference library through **6 unified tools**.
 
 > Based on the excellent [cookjohn/zotero-mcp](https://github.com/cookjohn/zotero-mcp). The foundational plugin architecture, search engine, PDF processing, annotation extraction, semantic search, and more all originate from there. Neo builds upon this by **consolidating the MCP API into 6 unified tools with a dryRun-first safety model**. See [Design Philosophy](./docs/DESIGN.md).
 
@@ -56,11 +59,15 @@ Everything else — search engine, PDF extraction, annotation handling, semantic
 2. In Zotero → `Tools` → `Add-ons` → gear icon → `Install Add-on From File...`
 3. Restart Zotero
 
+After installation, Zotero’s **built-in add-on updater** can fetch newer versions from GitHub (the plugin ships an `update_url` pointing at the published `update.json`). Use **Check for Updates** in the Add-ons manager when you want to upgrade manually.
+
 ### 2. Enable the Server
 
 Zotero → `Edit` → `Settings` → `Zotero MCP Neo`:
 - Check **Enable Server**
 - Default port: `23120`
+
+**Write access:** The default level is **Create** (new items and notes, organize collections). If you need **move, delete, or full in-place edits**, open **Write Access** in the same settings page and switch to **Full** or **Custom**.
 
 ### 3. Connect Your AI
 
@@ -101,9 +108,13 @@ The plugin includes a **Config Generator** — open plugin settings, pick your c
 
 #### Step 2: Install the Agent Skill (recommended)
 
-Agent skills teach your AI *how* to use the tools safely (e.g., always dryRun before writing). Install manually:
+Agent skills teach your AI *how* to use the tools safely (e.g., always dryRun before writing).
 
-**Copy the skill file**
+**Option A — Install from the plugin (recommended)**
+
+Zotero → `Edit` → `Settings` → `Zotero MCP Neo` → **Agent Skills** → choose your IDE (Cursor / Claude Code / Codex) → **Install to IDE** (or export to clipboard / file).
+
+**Option B — Copy the skill file**
 
 Copy [`docs/skills/SKILL.md`](./docs/skills/SKILL.md) into your IDE’s skill directory (create the folder if needed):
 
@@ -121,7 +132,7 @@ mkdir -p ~/.codex/skills/zotero-mcp-neo
 cp docs/skills/SKILL.md ~/.codex/skills/zotero-mcp-neo/
 ```
 
-**Or paste the content**
+**Option C — Paste the content**
 
 Open [`docs/skills/SKILL.md`](./docs/skills/SKILL.md), copy the text, and paste it into your agent’s system prompt or rules file.
 
@@ -164,8 +175,9 @@ Open [`docs/skills/SKILL.md`](./docs/skills/SKILL.md), copy the text, and paste 
 
 ## Plugin Settings
 
+- **Display language**: Override plugin UI language (auto / English / 简体中文) at the top of the settings page if Zotero’s locale is wrong
 - **Server**: Enable/disable, port, remote access, PDF download, file paths
-- **Write Access**: Layered permissions (readonly / create / full / custom), collection restrictions
+- **Write Access**: Layered permissions (readonly / create / full / custom), collection restrictions — default **create**; use **full** or **custom** for destructive or advanced writes
 - **Response Tuning**: List limits, content page size, note preview size, timeout
 - **Semantic Search**: Provider presets, model, dimensions, rate limits, cost tracking, auto-index
 - **Agent Skills**: Export/install SKILL.md to IDEs
@@ -177,7 +189,9 @@ Open [`docs/skills/SKILL.md`](./docs/skills/SKILL.md), copy the text, and paste 
 
 ### Prerequisites
 
-- **Zotero** 7.0+ · **Node.js** 18+ · **npm** · **Git**
+- **Zotero** 7.0+ (including 8.x / 9.x per manifest) · **Node.js** 18+ · **npm** · **Git**
+
+Versioning and releases: [docs/development/versioning.md](./docs/development/versioning.md).
 
 ### Build
 

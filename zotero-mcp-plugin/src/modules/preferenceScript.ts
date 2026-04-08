@@ -1,6 +1,11 @@
 import { config } from "../../package.json";
-import { getString } from "../utils/locale";
+import {
+  getString,
+  reinitLocale,
+  refreshPreferencePaneL10nFromDOM,
+} from "../utils/locale";
 import { ClientConfigGenerator } from "./clientConfigGenerator";
+import { MCPSettingsService } from "./mcpSettingsService";
 
 export async function registerPrefsScripts(_window: Window) {
   ztoolkit.log(`[PreferenceScript] [DIAGNOSTIC] Registering preference scripts...`);
@@ -47,7 +52,39 @@ export async function registerPrefsScripts(_window: Window) {
 
 function bindPrefEvents() {
   const doc = addon.data.prefs!.window.document;
-  
+
+  function applyLocaleOptionTexts() {
+    const localeSelect = doc?.querySelector(
+      `#zotero-prefpane-${config.addonRef}-ui-locale`,
+    ) as HTMLSelectElement | null;
+    if (!localeSelect) return;
+    const opts = localeSelect.querySelectorAll("option");
+    if (opts[0]) opts[0].textContent = getString("pref-ui-locale-auto");
+    if (opts[1]) opts[1].textContent = getString("pref-ui-locale-en");
+    if (opts[2]) opts[2].textContent = getString("pref-ui-locale-zh");
+  }
+
+  const localeSelect = doc?.querySelector(
+    `#zotero-prefpane-${config.addonRef}-ui-locale`,
+  ) as HTMLSelectElement | null;
+  if (localeSelect) {
+    const cur = String(MCPSettingsService.get("ui.locale") || "auto");
+    localeSelect.value = ["auto", "en-US", "zh-CN"].includes(cur)
+      ? cur
+      : "auto";
+    applyLocaleOptionTexts();
+    localeSelect.addEventListener("change", async () => {
+      try {
+        MCPSettingsService.set("ui.locale", localeSelect.value);
+        reinitLocale();
+        applyLocaleOptionTexts();
+        await refreshPreferencePaneL10nFromDOM(doc);
+      } catch (e) {
+        ztoolkit.log(`[PreferenceScript] locale change failed: ${e}`, "error");
+      }
+    });
+  }
+
   // Server enabled checkbox with manual event handling
   const serverEnabledCheckbox = doc?.querySelector(
     `#zotero-prefpane-${config.addonRef}-mcp-server-enabled`,
@@ -146,7 +183,7 @@ function bindPrefEvents() {
 
   if (writeLevelSelect) {
     const currentLevel = Zotero.Prefs.get("extensions.zotero.zotero-mcp-neo.dangerous.writeLevel", true);
-    writeLevelSelect.value = String(currentLevel || "readonly");
+    writeLevelSelect.value = String(currentLevel || "create");
     updateWriteCustomVisibility();
     writeLevelSelect.addEventListener("change", () => {
       Zotero.Prefs.set("extensions.zotero.zotero-mcp-neo.dangerous.writeLevel", writeLevelSelect.value, true);

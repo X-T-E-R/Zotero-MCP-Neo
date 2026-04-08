@@ -10,6 +10,8 @@
     <preference id="extensions.zotero.__addonRef__.mcp.server.allowRemote" name="extensions.zotero.__addonRef__.mcp.server.allowRemote" type="bool" />
     <preference id="extensions.zotero.__addonRef__.mcp.allowFileAccess" name="extensions.zotero.__addonRef__.mcp.allowFileAccess" type="bool" />
     <preference id="extensions.zotero.__addonRef__.mcp.exposeFilePath" name="extensions.zotero.__addonRef__.mcp.exposeFilePath" type="bool" />
+    <!-- UI -->
+    <preference id="extensions.zotero.__addonRef__.ui.locale" name="extensions.zotero.__addonRef__.ui.locale" type="string" />
     <!-- Write Access -->
     <preference id="extensions.zotero.__addonRef__.dangerous.writeLevel" name="extensions.zotero.__addonRef__.dangerous.writeLevel" type="string" />
     <preference id="extensions.zotero.__addonRef__.dangerous.allowCreateItem" name="extensions.zotero.__addonRef__.dangerous.allowCreateItem" type="bool" />
@@ -36,6 +38,20 @@
   </preferences>
 
   <vbox flex="1" style="padding: 10px;">
+
+    <!-- ═══════════════ Display language ═══════════════ -->
+    <groupbox>
+      <label><html:h2 data-l10n-id="pref-ui-locale-title"></html:h2></label>
+      <hbox align="center" style="padding: 6px 10px; background: #f0f4ff; border-radius: 6px;">
+        <html:label for="zotero-prefpane-__addonRef__-ui-locale" data-l10n-id="pref-ui-locale-label" style="min-width: 140px; font-weight: bold;"></html:label>
+        <html:select id="zotero-prefpane-__addonRef__-ui-locale" style="max-width: 240px;">
+          <html:option value="auto"></html:option>
+          <html:option value="en-US"></html:option>
+          <html:option value="zh-CN"></html:option>
+        </html:select>
+      </hbox>
+      <html:p style="margin: 8px 0 0; font-size: 11px; color: #666;" data-l10n-id="pref-ui-locale-hint"></html:p>
+    </groupbox>
 
     <!-- ═══════════════ 1. Server ═══════════════ -->
     <groupbox>

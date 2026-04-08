@@ -8,16 +8,19 @@
 </p>
 
 <p align="center">
+  <a href="./README.md"><b>English documentation</b></a>
+</p>
+
+<p align="center">
   <a href="https://github.com/X-T-E-R/Zotero-MCP-Neo/releases"><img src="https://img.shields.io/github/v/release/X-T-E-R/Zotero-MCP-Neo?label=release" alt="Release" /></a>
-  <img src="https://img.shields.io/badge/Zotero-7-green" alt="Zotero 7" />
+  <img src="https://img.shields.io/badge/Zotero-7%2F8%2F9-green" alt="Zotero 7 8 9" />
   <img src="https://img.shields.io/badge/MCP-Streamable_HTTP-blue" alt="MCP" />
   <a href="./LICENSE"><img src="https://img.shields.io/badge/license-MIT-yellow" alt="MIT License" /></a>
-  <a href="./README.md"><img src="https://img.shields.io/badge/docs-English-blue" alt="English" /></a>
 </p>
 
 ---
 
-一个 Zotero 7 插件，在 Zotero 内部嵌入 **Streamable HTTP MCP 服务器**，让 AI 助手通过 **6 个统一工具** 完整访问你的文献库（读写均支持）。
+**Zotero 7+** 插件（清单兼容 **Zotero 7 / 8 / 9**），在 Zotero 内部嵌入 **Streamable HTTP MCP 服务器**，让 AI 助手通过 **6 个统一工具** 完整访问你的文献库（读写均支持）。
 
 > 基于优秀的 [cookjohn/zotero-mcp](https://github.com/cookjohn/zotero-mcp) 项目。插件架构、搜索引擎、PDF 处理、批注提取、语义搜索等核心模块均源于此。Neo 在此基础上**将 MCP API 合并为 6 个统一工具，并引入 dryRun 优先的写入安全模型**。详见 [设计思路](./docs/DESIGN.md)。
 
@@ -56,11 +59,15 @@
 2. Zotero → `工具` → `附加组件` → 齿轮图标 → `从文件安装附加组件...`
 3. 重启 Zotero
 
+安装后，可使用 Zotero **附加组件自带的更新检查**获取新版本（插件在 `manifest` 中配置了 `update_url`，由 GitHub 上的 `update.json` 提供更新信息）。
+
 ### 2. 启用服务器
 
 Zotero → `编辑` → `设置` → `Zotero MCP Neo`：
 - 勾选 **启用服务器**
 - 默认端口：`23120`
+
+**写入权限：** 默认级别为 **可创建**（新建条目/笔记、整理合集等）。若需要 **移动、删除或大范围修改**，请在同一设置页打开 **写入权限**，改为 **完全写入** 或 **自定义**。
 
 ### 3. 连接 AI
 
@@ -101,9 +108,13 @@ Zotero → `编辑` → `设置` → `Zotero MCP Neo`：
 
 #### 第 2 步：安装 Agent Skill（推荐）
 
-Agent Skill 会教你的 AI **如何安全地使用这些工具**（例如写操作先 dryRun）。请**自行**将技能文件放到 IDE 对应目录：
+Agent Skill 会教你的 AI **如何安全地使用这些工具**（例如写操作先 dryRun）。
 
-**复制技能文件**
+**方式 A — 通过插件安装（推荐）**
+
+Zotero → `编辑` → `设置` → `Zotero MCP Neo` → **Agent Skills** → 选择目标 IDE（Cursor / Claude Code / Codex）→ **安装到 IDE**（也可导出到剪贴板或文件）。
+
+**方式 B — 手动复制文件**
 
 将 [`docs/skills/SKILL.md`](./docs/skills/SKILL.md) 复制到 IDE 的 skill 目录（不存在则先创建）：
 
@@ -121,7 +132,7 @@ mkdir -p ~/.codex/skills/zotero-mcp-neo
 cp docs/skills/SKILL.md ~/.codex/skills/zotero-mcp-neo/
 ```
 
-**或直接粘贴内容**
+**方式 C — 直接粘贴内容**
 
 打开 [`docs/skills/SKILL.md`](./docs/skills/SKILL.md)，复制全文，粘贴到 AI 代理的系统提示或规则文件中。
 
@@ -176,8 +187,9 @@ cp docs/skills/SKILL.md ~/.codex/skills/zotero-mcp-neo/
 
 ## 插件设置
 
+- **界面语言**：设置页顶部可覆盖插件 UI 语言（自动 / English / 简体中文），避免 Zotero 自动语言识别错误
 - **服务器**：启用/禁用、端口、远程访问、PDF 下载、文件路径
-- **写入权限**：分层控制（只读 / 可创建 / 完全写入 / 自定义）、集合限制
+- **写入权限**：分层控制（只读 / 可创建 / 完全写入 / 自定义）、集合限制 — 默认为 **可创建**；需要删除、移动等操作时请改为 **完全写入** 或 **自定义**
 - **响应调优**：默认条数、分页大小、笔记预览、工具超时
 - **语义搜索**：服务商预设、模型、维度、速率限制、费用追踪、自动索引
 - **Agent Skills**：导出/安装 SKILL.md 到 IDE
@@ -189,7 +201,9 @@ cp docs/skills/SKILL.md ~/.codex/skills/zotero-mcp-neo/
 
 ### 前置要求
 
-- **Zotero** 7.0+ · **Node.js** 18+ · **npm** · **Git**
+- **Zotero** 7.0+（含 8.x / 9.x，与 `manifest` 一致）· **Node.js** 18+ · **npm** · **Git**
+
+版本与发布流程见 [docs/development/versioning.md](./docs/development/versioning.md)。
 
 ### 构建
 

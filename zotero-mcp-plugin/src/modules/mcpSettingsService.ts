@@ -89,8 +89,10 @@ export class MCPSettingsService {
     'mcp.contentPageSize': 4000,
     'mcp.notePreviewSize': 500,
     'mcp.defaultLimit': 20,
+    // UI locale override: auto | en-US | zh-CN (preferences pane)
+    'ui.locale': 'auto',
     // Write access level: readonly | create | full | custom
-    'dangerous.writeLevel': 'readonly',
+    'dangerous.writeLevel': 'create',
     // Custom mode sub-keys (only used when writeLevel is 'custom')
     'dangerous.allowDelete': false,
     'dangerous.allowCollectionEdit': false,
@@ -186,7 +188,8 @@ export class MCPSettingsService {
         enableCompression: this.get('custom.enableCompression')
       },
       ui: {
-        includeMetadata: this.get('ui.includeMetadata')
+        includeMetadata: this.get('ui.includeMetadata'),
+        locale: this.get('ui.locale'),
       },
       mcp: {
         timeoutMs: this.get('mcp.timeoutMs'),

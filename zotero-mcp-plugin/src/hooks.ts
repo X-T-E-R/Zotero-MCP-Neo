@@ -419,15 +419,15 @@ async function onStartup() {
     ztoolkit.log(`[MCP Plugin] L10n source registration failed: ${e}`, "warn");
   }
 
-  initLocale();
-
-  // Initialize MCP settings with defaults
+  // Initialize MCP settings with defaults before locale (ui.locale override)
   try {
     MCPSettingsService.initializeDefaults();
     ztoolkit.log(`[MCP Plugin] [STARTUP] MCP settings initialized`);
   } catch (error) {
     ztoolkit.log(`[MCP Plugin] [STARTUP] Error initializing MCP settings: ${error}`, 'error');
   }
+
+  initLocale();
 
   // Check if this is first installation and show config prompt
   checkFirstInstallation();
