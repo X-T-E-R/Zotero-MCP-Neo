@@ -12,6 +12,10 @@
 </p>
 
 <p align="center">
+  <a href="https://linux.do/">Linux.do 社区讨论</a>
+</p>
+
+<p align="center">
   <a href="https://github.com/X-T-E-R/Zotero-MCP-Neo/releases"><img src="https://img.shields.io/github/v/release/X-T-E-R/Zotero-MCP-Neo?label=release" alt="Release" /></a>
   <img src="https://img.shields.io/badge/Zotero-7%2F8%2F9-green" alt="Zotero 7 8 9" />
   <img src="https://img.shields.io/badge/MCP-Streamable_HTTP-blue" alt="MCP" />
