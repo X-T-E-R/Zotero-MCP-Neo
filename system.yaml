@@ -1,0 +1,8 @@
+system:
+  project: Zotero
+  name: zotero-mcp-neo
+  version: 0.1.0
+  status: active
+  vcs: independent-git
+  vcs_ref: ""
+contract_managed_by: assay
