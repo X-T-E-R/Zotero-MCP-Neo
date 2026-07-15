@@ -1538,7 +1538,7 @@ description: Uses Zotero MCP V2 unified tools (zotero_status/list/find/read/writ
 ## Trigger Keywords
 
 Use this skill when the user mentions: zotero, bibliography, references, papers, citations,
-zotero_write, create_item, create_note, add_to_collection, trash, delete_collection,
+zotero_write, create_item, create_note, attach_file, add_to_collection, trash, delete_collection,
 search papers, read PDF, browse collection, organize library.
 
 ## Connection
@@ -1553,7 +1553,7 @@ MCP server runs at: http://127.0.0.1:${port}/mcp (Streamable HTTP transport).
 | zotero_list | Browse collections/items by scope (no query needed) | Read-only |
 | zotero_find | Search items/collections/fulltext/annotations by keyword | Read-only |
 | zotero_read | Read single entity details by key (supports pagination) | Read-only |
-| zotero_write | Unified write operations (10 actions), dryRun=true by default | **Dangerous** |
+| zotero_write | Unified write operations (11 actions), dryRun=true by default | **Dangerous** |
 | zotero_task | [Experimental] Async AI tasks (not implemented yet) | N/A |
 
 ## Core Safety Rules
@@ -1586,12 +1586,21 @@ MCP server runs at: http://127.0.0.1:${port}/mcp (Streamable HTTP transport).
 {"action": "create_item", "params": {"itemType": "journalArticle", "title": "..."}, "dryRun": true}
 \`\`\`
 
+**Attach a local file (preview first):**
+\`\`\`json
+{"action": "attach_file", "params": {"itemKey": "<ITEM_KEY>", "filePath": "<ABSOLUTE_PATH>", "mode": "import"}, "dryRun": true}
+\`\`\`
+If a partial response already returned an attachment key, retry with the same
+params plus \`existingAttachmentKey\`; this verifies that attachment without
+creating another one.
+
 ## Write Actions
 
 | Action | Required Params |
 |--------|----------------|
 | create_item | itemType, title |
 | create_note | note, itemKey |
+| attach_file | itemKey, filePath; optional mode=import/link |
 | create_collection | name |
 | update_item | itemKey, fields/tags |
 | update_note | noteKey, note |
@@ -1610,4 +1619,3 @@ All tools return unified JSON:
 Error codes: NOT_FOUND, PERMISSION_DENIED, INVALID_PARAMS, TIMEOUT, NOT_AVAILABLE.
 `;
 }
-

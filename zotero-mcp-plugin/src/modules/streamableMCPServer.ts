@@ -5,6 +5,12 @@ import { handleZoteroFind } from '../mcp/routers/find';
 import { handleZoteroTask } from '../mcp/routers/task';
 import { handleZoteroRead } from '../mcp/routers/read';
 import { MCP_TOOLS_V2 } from '../mcp/tools';
+import {
+  handleAttachFileWrite,
+  type AttachmentParentRef,
+  type AttachmentSourceRef,
+  type AttachmentStorageMode,
+} from '../mcp/attachmentWrite';
 
 declare let ztoolkit: any;
 
@@ -246,6 +252,9 @@ export class StreamableMCPServer {
             case 'create_note':
               result = await this.callCreateNote(p);
               break;
+            case 'attach_file':
+              result = await this.callAttachFile(p);
+              break;
             case 'create_collection':
               result = await this.callCreateCollection(p);
               break;
@@ -279,7 +288,7 @@ export class StreamableMCPServer {
                 ok: false,
                 code: 'INVALID_PARAMS',
                 error: `Unknown zotero_write action: ${action}`,
-                suggestion: 'Valid actions: create_item, create_note, create_collection, update_item, update_note, add_to_collection, remove_from_collection, rename_collection, trash, delete_collection',
+                suggestion: 'Valid actions: create_item, create_note, attach_file, create_collection, update_item, update_note, add_to_collection, remove_from_collection, rename_collection, trash, delete_collection',
               };
           }
           break;
@@ -390,12 +399,9 @@ export class StreamableMCPServer {
   private enforceAllowlistForItem(guard: ReturnType<typeof this.getGuardConfig>, item: any) {
     if (guard.accessMode !== 'allowlist') return;
 
-    let libraryAllowed = guard.allowedLibraryIDs.size === 0;
-    if (!libraryAllowed && guard.allowedLibraryIDs.has(String(item.libraryID))) {
-      libraryAllowed = true;
-    }
+    const libraryAllowed = guard.allowedLibraryIDs.has(String(item.libraryID));
 
-    let collectionAllowed = guard.allowedCollectionKeys.size === 0;
+    let collectionAllowed = false;
     const collectionIDs = item.getCollections?.() || [];
     if (guard.allowedCollectionKeys.size > 0 && Array.isArray(collectionIDs) && collectionIDs.length > 0) {
       for (const collectionID of collectionIDs) {
@@ -512,41 +518,96 @@ export class StreamableMCPServer {
   }
 
   private async callCreateItem(args: any): Promise<any> {
-    this.ensureDangerousOperationAllowed('create_item');
+    const guard = this.ensureDangerousOperationAllowed("create_item");
     const dryRun = Boolean(args?.dryRun);
 
-    const itemType = String(args?.itemType || '').trim();
-    const title = String(args?.title || '').trim();
+    const itemType = String(args?.itemType || "").trim();
+    const title = String(args?.title || "").trim();
     if (!itemType) {
-      return { ok: false, code: 'INVALID_PARAMS', error: 'itemType is required for create_item' };
+      return {
+        ok: false,
+        code: "INVALID_PARAMS",
+        error: "itemType is required for create_item",
+      };
     }
     if (!title) {
-      return { ok: false, code: 'INVALID_PARAMS', error: 'title is required for create_item' };
+      return {
+        ok: false,
+        code: "INVALID_PARAMS",
+        error: "title is required for create_item",
+      };
+    }
+
+    if (
+      args?.collectionKeys !== undefined &&
+      !Array.isArray(args.collectionKeys)
+    ) {
+      return {
+        ok: false,
+        code: "INVALID_PARAMS",
+        error: "collectionKeys must be an array",
+      };
+    }
+    const collectionKeyValues: unknown[] = Array.isArray(args?.collectionKeys)
+      ? args.collectionKeys
+      : [];
+    const collectionKeys = [
+      ...new Set(collectionKeyValues.map((key) => String(key).trim())),
+    ];
+    if (collectionKeys.some((key) => !key)) {
+      return {
+        ok: false,
+        code: "INVALID_PARAMS",
+        error: "collectionKeys cannot contain empty keys",
+      };
+    }
+    const collections = collectionKeys.map((collectionKey) => {
+      this.enforceAllowlistForCollection(guard, collectionKey);
+      const collection = Zotero.Collections.getByLibraryAndKey(
+        Zotero.Libraries.userLibraryID,
+        collectionKey,
+      );
+      if (!collection) throw new Error(`Collection ${collectionKey} not found`);
+      return collection;
+    });
+    if (guard.accessMode === "allowlist") {
+      const targetLibraryAllowed = guard.allowedLibraryIDs.has(
+        String(Zotero.Libraries.userLibraryID),
+      );
+      const targetCollectionAllowed = collections.some((collection) =>
+        guard.allowedCollectionKeys.has(String(collection.key)),
+      );
+      if (!(targetLibraryAllowed || targetCollectionAllowed)) {
+        throw new Error(
+          `Creating an item in library ${Zotero.Libraries.userLibraryID} without an allowed collection is outside the dangerous-ops allowlist.`,
+        );
+      }
     }
 
     if (dryRun) {
       return {
         ok: true,
         dryRun: true,
-        action: 'create_item',
-        preview: { itemType, title, creators: args.creators },
+        action: "create_item",
+        preview: { itemType, title, creators: args.creators, collectionKeys },
       };
     }
 
     const item = new Zotero.Item(itemType as any);
-    item.setField('title', title);
-    if (args.year) item.setField('date', args.year);
-    if (args.doi) item.setField('DOI', args.doi);
-    if (args.abstractNote) item.setField('abstractNote', args.abstractNote);
-    if (args.publicationTitle) item.setField('publicationTitle', args.publicationTitle);
-    if (args.url) item.setField('url', args.url);
+    item.setField("title", title);
+    if (args.year) item.setField("date", args.year);
+    if (args.doi) item.setField("DOI", args.doi);
+    if (args.abstractNote) item.setField("abstractNote", args.abstractNote);
+    if (args.publicationTitle)
+      item.setField("publicationTitle", args.publicationTitle);
+    if (args.url) item.setField("url", args.url);
 
     if (Array.isArray(args.creators)) {
       item.setCreators(
         args.creators.map((c: any) => ({
-          firstName: c.firstName || '',
-          lastName: c.lastName || '',
-          creatorType: c.creatorType || 'author',
+          firstName: c.firstName || "",
+          lastName: c.lastName || "",
+          creatorType: c.creatorType || "author",
         })),
       );
     }
@@ -555,15 +616,139 @@ export class StreamableMCPServer {
       item.setTags(args.tags.map((tag: any) => String(tag)));
     }
 
-    if (Array.isArray(args.collectionKeys)) {
-      for (const ck of args.collectionKeys) {
-        const col = Zotero.Collections.getByLibraryAndKey(Zotero.Libraries.userLibraryID, ck);
-        if (col) item.addToCollection(col.id);
-      }
+    for (const collection of collections) {
+      item.addToCollection(collection.id);
     }
 
     await item.saveTx();
-    return { ok: true, dryRun: false, action: 'create_item', key: item.key, title: args.title };
+    return {
+      ok: true,
+      dryRun: false,
+      action: "create_item",
+      key: item.key,
+      title: args.title,
+    };
+  }
+
+  private async callAttachFile(args: any): Promise<any> {
+    return handleAttachFileWrite(args, {
+      resolveParent: (itemKey) => {
+        const item = Zotero.Items.getByLibraryAndKey(
+          Zotero.Libraries.userLibraryID,
+          itemKey,
+        );
+        if (!item) return null;
+        const regular = typeof item.isRegularItem === 'function'
+          ? Boolean(item.isRegularItem())
+          : !item.isAttachment?.() && !item.isNote?.() && !item.isAnnotation?.();
+        return {
+          id: item.id,
+          key: item.key,
+          libraryID: item.libraryID,
+          regular: regular && !item.deleted,
+          raw: item,
+        };
+      },
+      authorize: (parent) => {
+        const guard = this.ensureDangerousOperationAllowed('create_item');
+        this.enforceAllowlistForItem(guard, parent.raw);
+      },
+      inspectFile: async (filePath, contentType) =>
+        this.inspectAttachmentSource(filePath, contentType),
+      createAttachment: async (input) => this.createAttachment(input),
+      verifyAttachment: async (input) => this.verifyAttachment(input),
+    });
+  }
+
+  private async inspectAttachmentSource(
+    filePath: string,
+    requestedContentType?: string,
+  ): Promise<AttachmentSourceRef> {
+    if (!PathUtils.isAbsolute(filePath)) {
+      throw new Error('filePath must be an absolute local path');
+    }
+
+    const file = Zotero.File.pathToFile(filePath);
+    file.normalize();
+    if (!file.exists()) throw new Error(`File not found: ${filePath}`);
+    if (!file.isFile()) throw new Error('filePath must identify a regular file');
+    if (!file.isReadable()) throw new Error('filePath is not readable');
+    if (file.leafName.toLowerCase().endsWith('.lnk')) {
+      throw new Error('Windows shortcut files cannot be attached');
+    }
+
+    const stat = await IOUtils.stat(file.path);
+    if (stat.type !== 'regular') {
+      throw new Error('filePath must identify a regular file');
+    }
+    const detectedContentType = requestedContentType
+      || await Zotero.MIME.getMIMETypeFromFile(file)
+      || 'application/octet-stream';
+
+    return {
+      path: file.path,
+      fileName: file.leafName,
+      size: Number(stat.size || 0),
+      contentType: detectedContentType,
+      raw: file,
+    };
+  }
+
+  private async createAttachment(input: {
+    mode: AttachmentStorageMode;
+    parent: AttachmentParentRef;
+    source: AttachmentSourceRef;
+    title: string;
+    contentType: string;
+  }): Promise<{ key: string }> {
+    const options = {
+      file: input.source.raw as nsIFile,
+      parentItemID: input.parent.id,
+      title: input.title,
+      contentType: input.contentType,
+    };
+    const attachment = input.mode === 'link'
+      ? await Zotero.Attachments.linkFromFile(options)
+      : await Zotero.Attachments.importFromFile(options);
+    return { key: String(attachment.key || '') };
+  }
+
+  private async verifyAttachment(input: {
+    attachmentKey: string;
+    mode: AttachmentStorageMode;
+    parent: AttachmentParentRef;
+    source: AttachmentSourceRef;
+  }): Promise<{ ok: boolean; reason?: string }> {
+    const attachment = Zotero.Items.getByLibraryAndKey(
+      input.parent.libraryID,
+      input.attachmentKey,
+    );
+    if (!attachment || !attachment.isAttachment()) {
+      return { ok: false, reason: 'created key is not an attachment' };
+    }
+    if (attachment.parentItemID !== input.parent.id) {
+      return { ok: false, reason: 'attachment parent does not match target item' };
+    }
+
+    const expectedLinkMode = input.mode === 'link'
+      ? Zotero.Attachments.LINK_MODE_LINKED_FILE
+      : Zotero.Attachments.LINK_MODE_IMPORTED_FILE;
+    if (attachment.attachmentLinkMode !== expectedLinkMode) {
+      return { ok: false, reason: 'attachment storage mode does not match request' };
+    }
+
+    const storedPath = attachment.getFilePath?.();
+    if (!storedPath || !(await IOUtils.exists(storedPath))) {
+      return { ok: false, reason: 'attachment file is not accessible' };
+    }
+    if (input.mode === 'link') {
+      const linkedFile = Zotero.File.pathToFile(storedPath);
+      linkedFile.normalize();
+      if (!linkedFile.equals(input.source.raw as nsIFile)) {
+        return { ok: false, reason: 'linked attachment does not point to source file' };
+      }
+    }
+    return { ok: true };
   }
 
   private async callCreateNote(args: any): Promise<any> {

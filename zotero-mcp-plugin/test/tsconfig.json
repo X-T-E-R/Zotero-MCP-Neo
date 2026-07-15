@@ -1,0 +1,7 @@
+{
+  "extends": "../tsconfig.json",
+  "compilerOptions": {
+    "types": ["zotero-types/entries/sandbox", "chai", "mocha"]
+  },
+  "include": ["**/*.ts", "../src/**/*.ts", "../typings/**/*.d.ts"]
+}

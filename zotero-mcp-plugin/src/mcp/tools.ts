@@ -82,7 +82,8 @@ export const MCP_TOOLS_V2: MCPToolDefinition[] = [
           type: "string",
           enum: ["json", "text", "html", "markdown"],
           default: "json",
-          description: "Output format for notes/annotations: json (default), text (plain text), markdown, html (raw HTML)"
+          description:
+            "Output format for notes/annotations: json (default), text (plain text), markdown, html (raw HTML)",
         },
       },
     },
@@ -100,6 +101,7 @@ export const MCP_TOOLS_V2: MCPToolDefinition[] = [
           enum: [
             "create_item",
             "create_note",
+            "attach_file",
             "create_collection",
             "update_item",
             "update_note",
@@ -110,7 +112,11 @@ export const MCP_TOOLS_V2: MCPToolDefinition[] = [
             "delete_collection",
           ],
         },
-        params: { type: "object" },
+        params: {
+          type: "object",
+          description:
+            'Action parameters. attach_file requires itemKey and absolute filePath; mode is "import" (default) or "link". Pass existingAttachmentKey only to reverify a prior partial write without creating a duplicate.',
+        },
         dryRun: { type: "boolean", default: true },
       },
     },
