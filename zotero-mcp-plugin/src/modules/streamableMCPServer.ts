@@ -42,10 +42,6 @@ export class StreamableMCPServer {
 
   constructor() {}
 
-  // ──────────────────────────────────────────────
-  // HTTP entry-point
-  // ──────────────────────────────────────────────
-
   async handleMCPRequest(requestBody: string): Promise<{ status: number; statusText: string; headers: any; body: string }> {
     let parsedRequest: unknown;
 
@@ -99,10 +95,6 @@ export class StreamableMCPServer {
       return { status: 400, statusText: 'Bad Request', headers: { 'Content-Type': 'application/json; charset=utf-8' }, body: JSON.stringify(errorResponse) };
     }
   }
-
-  // ──────────────────────────────────────────────
-  // Request routing
-  // ──────────────────────────────────────────────
 
   private async processRequest(request: MCPRequest): Promise<MCPResponse | null> {
     const isNotification = this.isNotificationRequest(request);
@@ -181,17 +173,9 @@ export class StreamableMCPServer {
     return 200;
   }
 
-  // ──────────────────────────────────────────────
-  // tools/list — only modern unified tools
-  // ──────────────────────────────────────────────
-
   private handleToolsList(request: MCPRequest): MCPResponse {
     return this.createResponse(request.id ?? null, { tools: MCP_TOOLS_V2 });
   }
-
-  // ──────────────────────────────────────────────
-  // tools/call — only zotero_* family
-  // ──────────────────────────────────────────────
 
   private async handleToolCall(request: MCPRequest): Promise<MCPResponse> {
     const { name, arguments: args } = request.params;
@@ -314,10 +298,6 @@ export class StreamableMCPServer {
       );
     }
   }
-
-  // ──────────────────────────────────────────────
-  // Write helpers (used by zotero_write)
-  // ──────────────────────────────────────────────
 
   private getGuardConfig() {
     const writeLevel = String(MCPSettingsService.get('dangerous.writeLevel') || 'readonly');
@@ -468,17 +448,18 @@ export class StreamableMCPServer {
       };
     }
 
+    // Collection membership is stored on the item in Zotero 7+.
+    // Use item.addToCollection() + item.saveTx() instead of collection.addItem() + collection.saveTx().
     for (const item of items) {
       if (mode === 'replace') {
         const existingCollections = item.getCollections();
         for (const colID of existingCollections) {
-          const col = Zotero.Collections.get(colID);
-          if (col) col.removeItem(item.id);
+          item.removeFromCollection(colID);
         }
       }
-      targetCollection.addItem(item.id);
+      item.addToCollection(targetCollection.id);
+      await item.saveTx();
     }
-    await targetCollection.saveTx();
 
     return { ok: true, dryRun: false, action: 'add_to_collection', movedCount: items.length, targetCollection: targetCollectionKey };
   }
@@ -697,23 +678,18 @@ export class StreamableMCPServer {
         continue;
       }
       if (childItemIDs.has(item.id)) {
-        if (!dryRun) collection.removeItem(item.id);
+        if (!dryRun) {
+          item.removeFromCollection(collection.id);
+          await item.saveTx();
+        }
         removed.push(key);
       } else {
         skipped.push(key);
       }
     }
 
-    if (!dryRun && removed.length > 0) {
-      await collection.saveTx();
-    }
-
     return { ok: true, dryRun, action: 'remove_from_collection', removedCount: removed.length, removed, skipped };
   }
-
-  // ──────────────────────────────────────────────
-  // Utility
-  // ──────────────────────────────────────────────
 
   private createResponse(id: string | number | null, result: any): MCPResponse {
     return { jsonrpc: '2.0', id, result };
